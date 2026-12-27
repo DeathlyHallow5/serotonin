@@ -1,6 +1,8 @@
 # Copilot
 
-[English](README.md) · [Русский](README.ru.md) · **Українська** · [简体中文](README.zh.md)
+[English](README.md) · [Русский](README.ru.md) · **Українська** · [简体中文](README.zh.md) · [Polski](README.pl.md)
+
+> Цей текст описує [початкову версію проєкту](https://github.com/Magerko/copilot), посилання на завантаження ведуть туди ж. Актуальний опис цієї версії: [English](README.md), [Русский](README.ru.md).
 
 <p>
   <a href="https://github.com/Magerko/copilot/stargazers"><img alt="Зірки" src="https://img.shields.io/github/stars/Magerko/copilot?style=for-the-badge&amp;label=%D0%97%D1%96%D1%80%D0%BA%D0%B8&amp;labelColor=1f2430&amp;logo=github&amp;color=f5b301"></a>
@@ -27,8 +29,8 @@
 - Вікна можна виключити із захоплення екрана (прапорець Windows SetWindowDisplayAffinity;
   його враховують не всі програми захоплення).
 - Звук співрозмовника — увесь звук Windows або окремий пристрій відтворення.
-- Інтерфейс англійською, російською, українською та спрощеною китайською; розпізнавання мовлення — російська, українська, англійська.
-- Тип інтерв’ю в профілі: HR / поведінкове, Backend, Frontend, DevOps / SRE, QA / тестування, System Design, Coding-інтерв’ю, Робоча зустріч.
+- Інтерфейс англійською, російською, українською та спрощеною китайською; розпізнавання мовлення — російська, українська, англійська, польська.
+- Тип інтерв’ю в профілі: HR / поведінкове, Backend, Frontend, DevOps / SRE, QA / тестування, Web Penetration Testing, System Design, Coding-інтерв’ю, Робоча зустріч.
 - Згортання в трей, аварійна зупинка, продовження минулої сесії.
 - Облік витрат на платні моделі й ліміти в налаштуваннях. Офлайн-режим блокує зовнішні виклики.
 - Без облікового запису і власного сервера.
@@ -36,19 +38,9 @@
 ## Знімки екрана
 На знімках — російський інтерфейс.
 
-![Головний екран](docs/screenshots/dashboard.png)
+![Головний екран](docs/screenshots/ru/home.png)
 
-| Оверлей | Прозорий фон |
-|---|---|
-| ![Оверлей](docs/screenshots/overlay-answer.png) | ![Прозорий](docs/screenshots/overlay-transparent.png) |
-
-| Онбординг | Згоди |
-|---|---|
-| ![Онбординг](docs/screenshots/onboarding.png) | ![Згоди](docs/screenshots/consent.png) |
-
-| Провайдери | Приватність |
-|---|---|
-| ![Провайдери](docs/screenshots/settings-providers.png) | ![Приватність](docs/screenshots/settings-privacy.png) |
+![Оверлей](docs/screenshots/ru/overlay.png)
 
 ## Системні вимоги
 - Windows 10 або 11, 64-біт. Приховування вікон від захоплення екрана — Windows 10 2004 і новіша.
