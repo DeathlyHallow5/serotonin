@@ -67,7 +67,7 @@ export function App() {
     []
   )
 
-  if (!init || !settings || !snap) return <div className="boot">Copilot…</div>
+  if (!init || !settings || !snap) return <div className="boot">Serotonin…</div>
 
   const patch = async (p: Parameters<typeof api.patchSettings>[0]) => {
     setSettings(await api.patchSettings(p))
@@ -93,7 +93,7 @@ export function App() {
     <div className="shell">
       <div className="drag" />
       <aside className="side">
-        <div className="brand">Copilot</div>
+        <div className="brand">Serotonin</div>
         <nav>
           {nav.map(([p, label, Icon]) => (
             <button key={p} className={page === p ? 'on' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}>

@@ -28,7 +28,7 @@ export function Onboarding({ ctx, asr }: { ctx: Ctx; asr: AsrStatus | null }) {
       <div className="drag" />
       <div className="onb-in">
         <div className="onb-head">
-          <div className="brand">Copilot</div>
+          <div className="brand">Serotonin</div>
           <span className="faint">{t('Шаг {v} из {n}', { v: step + 1, n: STEPS.length })}</span>
         </div>
         <div className="col">
@@ -80,7 +80,7 @@ export function Onboarding({ ctx, asr }: { ctx: Ctx; asr: AsrStatus | null }) {
 function StepLang({ ctx }: { ctx: Ctx }) {
   return (
     <div className="col" style={{ gap: 16 }}>
-      <h2>{t('Добро пожаловать в Copilot')}</h2>
+      <h2>{t('Добро пожаловать в Serotonin')}</h2>
       <p className="muted" style={{ margin: 0 }}>
         {t(
           'Помощник слушает разговор, вовремя замечает вопрос и показывает короткий ответ с опорой на ваше резюме. Распознавание речи — на этом компьютере, модель для ответов вы выбираете сами.'
@@ -355,7 +355,7 @@ function StepConsent({ ctx, started }: { ctx: Ctx; started: number }) {
       <h2>{t('Последнее: согласие и честность')}</h2>
       <div className="banner">
         {t(
-          'Записывать звук и использовать AI-подсказки можно только там, где это разрешено правилами и участники согласны. Copilot не обходит прокторинг и средства контроля и не обещает невидимости.'
+          'Записывать звук и использовать AI-подсказки можно только там, где это разрешено правилами и участники согласны. Serotonin не обходит прокторинг и средства контроля и не обещает невидимости.'
         )}
       </div>
       <Toggle

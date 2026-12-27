@@ -1,6 +1,6 @@
 {
-  "name": "copilot",
-  "productName": "Copilot",
+  "name": "serotonin",
+  "productName": "Serotonin",
   "version": "0.3.2",
   "description": "Local-first AI interview & meeting copilot (BYOK)",
   "main": "out/main/index.js",
@@ -42,12 +42,12 @@
     "vite": "^8.0.0",
     "vitest": "^5.0.5"
   },
-  "author": "Copilot",
+  "author": "DeathlyHallow5, based on Copilot by Magerko",
   "build": {
     "beforePack": "scripts/before-pack.cjs",
     "afterPack": "scripts/after-pack.cjs",
-    "appId": "app.copilot",
-    "productName": "Copilot",
+    "appId": "app.serotonin",
+    "productName": "Serotonin",
     "electronFuses": {
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
@@ -75,7 +75,7 @@
       }
     ],
     "win": {
-      "executableName": "Copilot",
+      "executableName": "Serotonin",
       "icon": "resources/icon.ico",
       "files": [
         "out/**",
@@ -121,24 +121,24 @@
         "node_modules/@napi-rs/**"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Copilot recognizes your speech on this Mac to suggest answers.",
-        "NSScreenCaptureUsageDescription": "Copilot captures system audio to hear the other person, and takes a screenshot of the area you select when you ask it to.",
-        "NSAudioCaptureUsageDescription": "Copilot listens to system audio to recognize the other person's speech on this Mac."
+        "NSMicrophoneUsageDescription": "Serotonin recognizes your speech on this Mac to suggest answers.",
+        "NSScreenCaptureUsageDescription": "Serotonin captures system audio to hear the other person, and takes a screenshot of the area you select when you ask it to.",
+        "NSAudioCaptureUsageDescription": "Serotonin listens to system audio to recognize the other person's speech on this Mac."
       }
     },
     "dmg": {
-      "artifactName": "Copilot-${version}-${arch}.${ext}",
+      "artifactName": "Serotonin-${version}-${arch}.${ext}",
       "writeUpdateInfo": false
     },
     "nsis": {
       "include": "resources/installer.nsh",
-      "artifactName": "Copilot Setup ${version}.${ext}",
-      "uninstallDisplayName": "Copilot",
+      "artifactName": "Serotonin Setup ${version}.${ext}",
+      "uninstallDisplayName": "Serotonin",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Copilot",
+      "shortcutName": "Serotonin",
       "deleteAppDataOnUninstall": false
     },
     "electronLanguages": [

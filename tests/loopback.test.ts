@@ -55,7 +55,7 @@ describe('helper failures', () => {
   const log = (_kind: string, data: unknown) => void logged.push(data)
 
   it('says the helper is missing by file name only', async () => {
-    const audio = new NativeLoopback('C:\\Users\\someone\\AppData\\Local\\Programs\\Copilot\\resources\\loopback.exe', log)
+    const audio = new NativeLoopback('C:\\Users\\someone\\AppData\\Local\\Programs\\Serotonin\\resources\\loopback.exe', log)
     const err = await audio.devices().catch((e: Error) => e)
     if (process.platform !== 'win32') return
     expect((err as Error).message).toBe('помощник loopback.exe не найден')

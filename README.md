@@ -1,6 +1,6 @@
 <div align="center">
 
-# Copilot
+# Serotonin
 
 A desktop assistant for job interviews and work calls. It listens to the conversation, notices the question and shows a short answer based on your own CV.
 
@@ -8,11 +8,13 @@ A desktop assistant for job interviews and work calls. It listens to the convers
 
 <img alt="Windows: 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="Speech: local" src="https://img.shields.io/badge/Speech-local-a9bdf5?style=flat-square&amp;labelColor=141416">
 
-<img src="docs/screenshots/en/home.png" alt="Copilot" width="100%">
+<img src="docs/screenshots/en/home.png" alt="Serotonin" width="100%">
 
 </div>
 
-This is a fork of [Magerko/copilot](https://github.com/Magerko/copilot). The original author wrote the application; this version adds what is listed under [What is new here](#what-is-new-here).
+This is a fork of [Magerko/copilot](https://github.com/Magerko/copilot). The original author wrote the application, which was called Copilot; this version adds what is listed under [What is new here](#what-is-new-here).
+
+Serotonin is a sibling of [Adrenaline](https://github.com/DeathlyHallow5/adrenaline), a vulnerability scanner for websites and APIs. Adrenaline is for the attack, Serotonin is for staying calm.
 
 ## How it works
 
@@ -38,7 +40,7 @@ The conversation and the answers in the pictures are examples.
 - A Web Penetration Testing interview profile, with security terms given to the recogniser as hints.
 - A new design for the main window, the setup, the answer window and the screen area picker, in a dark and a light theme.
 
-<img src="docs/screenshots/en/light.png" alt="Copilot" width="100%">
+<img src="docs/screenshots/en/light.png" alt="Serotonin" width="100%">
 
 ## Features
 
@@ -54,8 +56,8 @@ The conversation and the answers in the pictures are examples.
 There is no ready installer for this version yet, so it runs from the source code. You need Windows 10 or 11 (64-bit), a processor with AVX, [Node.js 24](https://nodejs.org) and [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 
 ```powershell
-git clone https://github.com/DeathlyHallow5/interview-copilot.git
-cd interview-copilot
+git clone https://github.com/DeathlyHallow5/serotonin.git
+cd serotonin
 npm ci
 npm run build
 npm start
@@ -102,7 +104,7 @@ npm test
 npm run dist
 ```
 
-Architecture notes from the original project are in [docs/pipeline](docs/pipeline) (in Russian). Found a problem? Open an [issue](https://github.com/DeathlyHallow5/interview-copilot/issues).
+Architecture notes from the original project are in [docs/pipeline](docs/pipeline) (in Russian). Found a problem? Open an [issue](https://github.com/DeathlyHallow5/serotonin/issues).
 
 ## Origin and license
 

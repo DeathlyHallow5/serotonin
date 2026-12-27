@@ -20,11 +20,11 @@ function macros(text: string): Record<string, string[]> {
 }
 
 describe('the list of installed files', () => {
-  const m = macros(manifest(['Copilot.exe', 'resources\\app.asar', 'resources\\unpacked\\a\\b.dll', 'locales\\ru.pak', 'a$b.txt']))
+  const m = macros(manifest(['Serotonin.exe', 'resources\\app.asar', 'resources\\unpacked\\a\\b.dll', 'locales\\ru.pak', 'a$b.txt']))
 
   it('has every packaged file and what the installer adds, the uninstaller last', () => {
     expect(m.copilotFiles).toEqual([
-      'Copilot.exe',
+      'Serotonin.exe',
       'a$$b.txt',
       'locales\\ru.pak',
       'resources\\app.asar',
@@ -39,13 +39,13 @@ describe('the list of installed files', () => {
     expect(m.copilotDirsDeepFirst).toEqual([...m.copilotDirs].reverse())
   })
 
-  it('knows the names Copilot has in its own folder', () => {
-    expect(m.copilotTopNames).toEqual(['Copilot.exe', `Uninstall ${productName}.exe`, 'a$$b.txt', 'locales', 'resources'])
+  it('knows the names Serotonin has in its own folder', () => {
+    expect(m.copilotTopNames).toEqual(['Serotonin.exe', `Uninstall ${productName}.exe`, 'a$$b.txt', 'locales', 'resources'])
   })
 
   it('stops the build at a name NSIS would read as something else', () => {
     for (const f of ['a${INSTDIR}b.txt', '${x', 'resources\\$%TEMP%.txt', 'dir$\\next.txt']) {
-      expect(() => manifest(['Copilot.exe', f]), f).toThrow(`"${f}": the NSIS uninstaller would look for another file`)
+      expect(() => manifest(['Serotonin.exe', f]), f).toThrow(`"${f}": the NSIS uninstaller would look for another file`)
     }
     for (const f of ['$INSTDIR.txt', 'a$(x).txt', 'a$$b.txt', 'a$', '{x}%y%.txt']) manifest([f])
   })
@@ -54,9 +54,9 @@ describe('the list of installed files', () => {
     const dir = mkdtempSync(join(tmpdir(), 'copilot-pack-'))
     try {
       mkdirSync(join(dir, 'resources', 'deep'), { recursive: true })
-      writeFileSync(join(dir, 'Copilot.exe'), '')
+      writeFileSync(join(dir, 'Serotonin.exe'), '')
       writeFileSync(join(dir, 'resources', 'deep', 'x.txt'), '')
-      expect(installedFiles(dir).sort()).toEqual(['Copilot.exe', 'resources\\deep\\x.txt'])
+      expect(installedFiles(dir).sort()).toEqual(['Serotonin.exe', 'resources\\deep\\x.txt'])
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

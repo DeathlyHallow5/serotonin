@@ -32,7 +32,7 @@ export function createDashboard(theme: OverlaySettings['theme'] = 'dark'): Brows
     minWidth: 880,
     minHeight: 600,
     show: false,
-    title: 'Copilot',
+    title: 'Serotonin',
     backgroundColor: titleBarColors(theme).color,
     ...(process.platform === 'win32' && { titleBarStyle: 'hidden' as const, titleBarOverlay: titleBarColors(theme) }),
     autoHideMenuBar: true,
@@ -95,7 +95,7 @@ export function createOverlay(o: OverlaySettings): BrowserWindow {
     // I make it transparent so the panel background can be semi-see-through while the text stays fully opaque (CSS controls the alpha).
     transparent: true,
     backgroundColor: '#00000000',
-    title: t('Copilot — подсказки'),
+    title: t('Serotonin — подсказки'),
     webPreferences: { ...webPreferences, backgroundThrottling: false }
   })
   if (o.pinned) win.setAlwaysOnTop(true, 'screen-saver')

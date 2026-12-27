@@ -12,7 +12,7 @@ export function extractInProcess(job: ExtractJob): Promise<ExtractResult> {
   return extractIsolated(job, {
     start: () =>
       utilityProcess.fork(join(__dirname, 'import-process.js'), [], {
-        serviceName: 'Copilot document import',
+        serviceName: 'Serotonin document import',
         stdio: 'ignore',
         execArgv: ['--max-old-space-size=768']
       }),

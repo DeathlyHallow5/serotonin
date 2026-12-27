@@ -1,6 +1,6 @@
 <div align="center">
 
-# Copilot
+# Serotonin
 
 用于求职面试和工作通话的桌面助手。它聆听对话，发现问题，并根据您自己的简历显示简短回答。
 
@@ -8,11 +8,13 @@
 
 <img alt="Windows: 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="Speech: local" src="https://img.shields.io/badge/Speech-local-a9bdf5?style=flat-square&amp;labelColor=141416">
 
-<img src="docs/screenshots/zh/home.png" alt="Copilot" width="100%">
+<img src="docs/screenshots/zh/home.png" alt="Serotonin" width="100%">
 
 </div>
 
-本项目是 [Magerko/copilot](https://github.com/Magerko/copilot) 的分支。应用由原作者编写，本版本新增的内容见[新增内容](#新增内容)。
+本项目是 [Magerko/copilot](https://github.com/Magerko/copilot) 的分支。应用原名 Copilot，由原作者编写，本版本新增的内容见[新增内容](#新增内容)。
+
+Serotonin 与网站和 API 漏洞扫描器 [Adrenaline](https://github.com/DeathlyHallow5/adrenaline) 属于同一系列。肾上腺素用于进攻，血清素带来平静。
 
 ## 工作原理
 
@@ -38,7 +40,7 @@
 - Web Penetration Testing 面试档案，并向语音识别提供安全术语提示。
 - 全新设计的主窗口、设置向导、回答窗口和屏幕区域选择，提供深色和浅色主题。
 
-<img src="docs/screenshots/zh/light.png" alt="Copilot" width="100%">
+<img src="docs/screenshots/zh/light.png" alt="Serotonin" width="100%">
 
 ## 功能
 
@@ -54,8 +56,8 @@
 本版本暂无现成的安装程序，需要从源代码运行。您需要 Windows 10 或 11（64 位）、支持 AVX 的处理器、[Node.js 24](https://nodejs.org) 和 [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
 
 ```powershell
-git clone https://github.com/DeathlyHallow5/interview-copilot.git
-cd interview-copilot
+git clone https://github.com/DeathlyHallow5/serotonin.git
+cd serotonin
 npm ci
 npm run build
 npm start
@@ -102,7 +104,7 @@ npm test
 npm run dist
 ```
 
-原项目的架构说明位于 [docs/pipeline](docs/pipeline)（俄语）。 发现问题？请提交 [issue](https://github.com/DeathlyHallow5/interview-copilot/issues)。
+原项目的架构说明位于 [docs/pipeline](docs/pipeline)（俄语）。 发现问题？请提交 [issue](https://github.com/DeathlyHallow5/serotonin/issues)。
 
 ## 来源与许可证
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = join(__dirname, '..')
 
 describe('electron fuses', () => {
-  it('close the ways to run foreign code as Copilot', () => {
+  it('close the ways to run foreign code as Serotonin', () => {
     const { build } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
     expect(build.electronFuses).toEqual({
       runAsNode: false,
@@ -16,7 +16,7 @@ describe('electron fuses', () => {
     })
   })
 
-  it('nothing in main relies on Copilot.exe acting as Node', () => {
+  it('nothing in main relies on Serotonin.exe acting as Node', () => {
     const files = readdirSync(join(ROOT, 'src/main'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'))
     expect(files.length).toBeGreaterThan(20)
     for (const f of files) {

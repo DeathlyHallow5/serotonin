@@ -142,10 +142,10 @@ function OverlayTab({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
           hint={
             isMac
               ? t(
-                  'Тот же системный флаг. Если на звонке попросят показать экран, окна Copilot могут не попасть в поток — но вы их видите. Не гарантия: зависит от программы захвата.'
+                  'Тот же системный флаг. Если на звонке попросят показать экран, окна Serotonin могут не попасть в поток — но вы их видите. Не гарантия: зависит от программы захвата.'
                 )
               : t(
-                  'Тот же флаг Windows. Если на звонке попросят показать экран, окна Copilot не попадут в поток — но вы их видите. Не гарантия: зависит от программы захвата.'
+                  'Тот же флаг Windows. Если на звонке попросят показать экран, окна Serotonin не попадут в поток — но вы их видите. Не гарантия: зависит от программы захвата.'
                 )
           }
         />
@@ -272,7 +272,7 @@ function PrivacyTab({ ctx }: { ctx: Ctx }) {
       <Section title={t('Данные')}>
         <div className="small">
           {t('История, транскрипты и индексы документов лежат в SQLite в')}{' '}
-          <span className="mono">{isMac ? '~/Library/Application Support/copilot' : '%APPDATA%\\copilot'}</span>
+          <span className="mono">{isMac ? '~/Library/Application Support/serotonin' : '%APPDATA%\\serotonin'}</span>
           {isMac
             ? t('. Ключи — в отдельном файле, зашифрованном macOS (Связка ключей). Сырое аудио не сохраняется.')
             : t('. Ключи — в отдельном файле, зашифрованном Windows (DPAPI). Сырое аудио не сохраняется.')}
@@ -461,7 +461,7 @@ function DiagnosticsTab() {
         {!rep && (
           <div className="muted small">{t('Проверит ключи, распознавание, соединение с моделями, горячие клавиши, защиту окна, офлайн-режим и базу.')}</div>
         )}
-        <ReportActions title={t('Проблема в Copilot')} />
+        <ReportActions title={t('Проблема в Serotonin')} />
       </Section>
       <Section title={t('Журнал (без ключей и текстов разговоров)')}>
         <div className="col mono small scroll" style={{ maxHeight: 280, gap: 2 }}>

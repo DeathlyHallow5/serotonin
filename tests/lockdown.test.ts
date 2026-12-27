@@ -11,7 +11,7 @@ const host = (appPath: string, ...switches: string[]) => ({
   getAppPath: () => appPath,
   commandLine: { hasSwitch: (name: string) => switches.includes(name) }
 })
-const ASAR = 'C:\\Programs\\Copilot\\resources\\app.asar'
+const ASAR = 'C:\\Programs\\Serotonin\\resources\\app.asar'
 
 describe('switches that let foreign code in', () => {
   it('stop the released app', () => {

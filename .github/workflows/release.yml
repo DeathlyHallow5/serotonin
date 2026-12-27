@@ -95,4 +95,4 @@ jobs:
           fi
           gh release create "$TAG" release/*.exe release/*.blockmap \
             --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-            --title "Copilot $TAG" --notes-file notes.md
+            --title "Serotonin $TAG" --notes-file notes.md

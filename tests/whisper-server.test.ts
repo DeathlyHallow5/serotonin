@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { WhisperSidecar } from '../src/main/asr/whisper'
 
 // Runs against a real whisper-server only when one is pointed to, e.g.
-// COPILOT_WHISPER_SERVER=%APPDATA%\copilot\asr\cpu\Release\whisper-server.exe COPILOT_WHISPER_MODEL=...\ggml-base.bin
+// COPILOT_WHISPER_SERVER=%APPDATA%\serotonin\asr\cpu\Release\whisper-server.exe COPILOT_WHISPER_MODEL=...\ggml-base.bin
 // COPILOT_WHISPER_WAV (16 kHz mono 16-bit) adds a check that real speech is still recognized.
 const server = process.env.COPILOT_WHISPER_SERVER ?? ''
 const model = process.env.COPILOT_WHISPER_MODEL ?? ''

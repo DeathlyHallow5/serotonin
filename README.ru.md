@@ -1,6 +1,6 @@
 <div align="center">
 
-# Copilot
+# Serotonin
 
 Помощник для собеседований и рабочих созвонов. Слушает разговор, замечает вопрос и показывает короткий ответ с опорой на ваше резюме.
 
@@ -8,11 +8,13 @@
 
 <img alt="Windows: 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="Speech: local" src="https://img.shields.io/badge/Speech-local-a9bdf5?style=flat-square&amp;labelColor=141416">
 
-<img src="docs/screenshots/ru/home.png" alt="Copilot" width="100%">
+<img src="docs/screenshots/ru/home.png" alt="Serotonin" width="100%">
 
 </div>
 
-Это форк проекта [Magerko/copilot](https://github.com/Magerko/copilot). Само приложение написал автор оригинала, а здесь добавлено то, что перечислено в разделе [Что нового](#что-нового).
+Это форк проекта [Magerko/copilot](https://github.com/Magerko/copilot). Само приложение, которое называлось Copilot, написал автор оригинала, а здесь добавлено то, что перечислено в разделе [Что нового](#что-нового).
+
+Serotonin – проект из одной серии с [Adrenaline](https://github.com/DeathlyHallow5/adrenaline), сканером уязвимостей для сайтов и API. Адреналин нужен для атаки, серотонин – для спокойствия.
 
 ## Как это работает
 
@@ -38,7 +40,7 @@
 - Профиль собеседования Web Penetration Testing: распознаванию подсказываются термины из безопасности.
 - Новый дизайн главного окна, настройки, окна с ответом и выбора области экрана, в тёмной и светлой теме.
 
-<img src="docs/screenshots/ru/light.png" alt="Copilot" width="100%">
+<img src="docs/screenshots/ru/light.png" alt="Serotonin" width="100%">
 
 ## Возможности
 
@@ -54,8 +56,8 @@
 Готового установщика у этой версии пока нет, она запускается из исходного кода. Нужны Windows 10 или 11 (64-бит), процессор с AVX, [Node.js 24](https://nodejs.org) и [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 
 ```powershell
-git clone https://github.com/DeathlyHallow5/interview-copilot.git
-cd interview-copilot
+git clone https://github.com/DeathlyHallow5/serotonin.git
+cd serotonin
 npm ci
 npm run build
 npm start
@@ -102,7 +104,7 @@ npm test
 npm run dist
 ```
 
-Заметки автора оригинала об устройстве приложения лежат в [docs/pipeline](docs/pipeline). Нашли ошибку? Создайте [issue](https://github.com/DeathlyHallow5/interview-copilot/issues).
+Заметки автора оригинала об устройстве приложения лежат в [docs/pipeline](docs/pipeline). Нашли ошибку? Создайте [issue](https://github.com/DeathlyHallow5/serotonin/issues).
 
 ## Происхождение и лицензия
 

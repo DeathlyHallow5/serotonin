@@ -159,20 +159,20 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     '在 macOS 上需要在“终端”中单独安装引擎：'
   ],
   'Модель приложение скачает само.': ['The app downloads the model itself.', 'Модель застосунок завантажить сам.', '模型由应用自动下载。'],
-  'нет доступа «Запись экрана и системного звука». Включите Copilot в Системных настройках → Конфиденциальность и безопасность и перезапустите приложение': [
-    'no “Screen & System Audio Recording” access. Turn Copilot on in System Settings → Privacy & Security and restart the app',
-    'немає доступу «Запис екрана й системного звуку». Увімкніть Copilot у Системних налаштуваннях → Приватність і безпека та перезапустіть застосунок',
-    '没有“录屏与系统录音”权限。请在“系统设置 → 隐私与安全性”中打开 Copilot，然后重新启动应用'
+  'нет доступа «Запись экрана и системного звука». Включите Serotonin в Системных настройках → Конфиденциальность и безопасность и перезапустите приложение': [
+    'no “Screen & System Audio Recording” access. Turn Serotonin on in System Settings → Privacy & Security and restart the app',
+    'немає доступу «Запис екрана й системного звуку». Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека та перезапустіть застосунок',
+    '没有“录屏与系统录音”权限。请在“系统设置 → 隐私与安全性”中打开 Serotonin，然后重新启动应用'
   ],
-  'macOS не отдаёт системный звук. Включите Copilot в Системных настройках → Конфиденциальность и безопасность → «Запись экрана и системного звука» и перезапустите приложение': [
-    'macOS does not provide the system audio. Turn Copilot on in System Settings → Privacy & Security → “Screen & System Audio Recording” and restart the app',
-    'macOS не віддає системний звук. Увімкніть Copilot у Системних налаштуваннях → Приватність і безпека → «Запис екрана й системного звуку» та перезапустіть застосунок',
-    'macOS 未提供系统声音。请在“系统设置 → 隐私与安全性 → 录屏与系统录音”中打开 Copilot，然后重新启动应用'
+  'macOS не отдаёт системный звук. Включите Serotonin в Системных настройках → Конфиденциальность и безопасность → «Запись экрана и системного звука» и перезапустите приложение': [
+    'macOS does not provide the system audio. Turn Serotonin on in System Settings → Privacy & Security → “Screen & System Audio Recording” and restart the app',
+    'macOS не віддає системний звук. Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека → «Запис екрана й системного звуку» та перезапустіть застосунок',
+    'macOS 未提供系统声音。请在“系统设置 → 隐私与安全性 → 录屏与系统录音”中打开 Serotonin，然后重新启动应用'
   ],
-  'нет доступа к микрофону. Включите Copilot в Системных настройках → Конфиденциальность и безопасность → «Микрофон»': [
-    'no microphone access. Turn Copilot on in System Settings → Privacy & Security → Microphone',
-    'немає доступу до мікрофона. Увімкніть Copilot у Системних налаштуваннях → Приватність і безпека → «Мікрофон»',
-    '没有麦克风权限。请在“系统设置 → 隐私与安全性 → 麦克风”中打开 Copilot'
+  'нет доступа к микрофону. Включите Serotonin в Системных настройках → Конфиденциальность и безопасность → «Микрофон»': [
+    'no microphone access. Turn Serotonin on in System Settings → Privacy & Security → Microphone',
+    'немає доступу до мікрофона. Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека → «Мікрофон»',
+    '没有麦克风权限。请在“系统设置 → 隐私与安全性 → 麦克风”中打开 Serotonin'
   ],
   'Запись экрана и системного звука': ['Screen & System Audio Recording', 'Запис екрана й системного звуку', '录屏与系统录音'],
   'Открыть Системные настройки: {pane}': ['Open System Settings: {pane}', 'Відкрити Системні налаштування: {pane}', '打开系统设置：{pane}'],
@@ -186,10 +186,10 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'Немає доступу «Запис екрана й системного звуку»: без нього не чути співрозмовника і не працюють знімки екрана.',
     '没有“录屏与系统录音”权限：听不到对方的声音，也无法截屏。'
   ],
-  'Включите Copilot в списке и перезапустите приложение.': [
-    'Turn Copilot on in the list and restart the app.',
-    'Увімкніть Copilot у списку та перезапустіть застосунок.',
-    '请在列表中打开 Copilot，然后重新启动应用。'
+  'Включите Serotonin в списке и перезапустите приложение.': [
+    'Turn Serotonin on in the list and restart the app.',
+    'Увімкніть Serotonin у списку та перезапустіть застосунок.',
+    '请在列表中打开 Serotonin，然后重新启动应用。'
   ],
   'Тишина. Проверьте выбранный микрофон и его громкость в Системных настройках → Звук.': [
     'Silence. Check the selected microphone and its volume in System Settings → Sound.',
@@ -201,10 +201,10 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'Увесь звук, який грає Mac. Потрібен доступ «Запис екрана й системного звуку».',
     'Mac 播放的全部声音。需要“录屏与系统录音”权限。'
   ],
-  'Если при проверке тишина, хотя звук играет, посмотрите, включён ли Copilot в этом списке.': [
-    'If the check hears silence while sound is playing, see whether Copilot is on in this list.',
-    'Якщо під час перевірки тиша, хоча звук грає, перевірте, чи ввімкнено Copilot у цьому списку.',
-    '如果正在播放声音但检测为无声，请查看 Copilot 是否已在此列表中打开。'
+  'Если при проверке тишина, хотя звук играет, посмотрите, включён ли Serotonin в этом списке.': [
+    'If the check hears silence while sound is playing, see whether Serotonin is on in this list.',
+    'Якщо під час перевірки тиша, хоча звук грає, перевірте, чи ввімкнено Serotonin у цьому списку.',
+    '如果正在播放声音但检测为无声，请查看 Serotonin 是否已在此列表中打开。'
   ],
   'Хранилище ключей (Связка ключей)': ['Key storage (Keychain)', 'Сховище ключів (В’язка ключів)', '密钥存储（钥匙串）'],
   'Ключи шифруются системой macOS под вашей учётной записью': [
@@ -238,10 +238,10 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'На macOS ми не перевірили жодного способу захоплення — перевірте самі за кроками вище.',
     '在 macOS 上我们尚未验证任何捕获方式 — 请按上述步骤自行检查。'
   ],
-  'Тот же системный флаг. Если на звонке попросят показать экран, окна Copilot могут не попасть в поток — но вы их видите. Не гарантия: зависит от программы захвата.': [
-    'The same system flag. If you are asked to share your screen on a call, Copilot windows may stay out of the stream — but you still see them. Not a guarantee: it depends on the capture program.',
-    'Той самий системний прапорець. Якщо під час дзвінка попросять показати екран, вікна Copilot можуть не потрапити в потік — але ви їх бачите. Не гарантія: залежить від програми захоплення.',
-    '同一个系统标志。如果通话中被要求共享屏幕，Copilot 的窗口可能不会出现在画面中 — 但您自己能看到。这不是保证：取决于捕获程序。'
+  'Тот же системный флаг. Если на звонке попросят показать экран, окна Serotonin могут не попасть в поток — но вы их видите. Не гарантия: зависит от программы захвата.': [
+    'The same system flag. If you are asked to share your screen on a call, Serotonin windows may stay out of the stream — but you still see them. Not a guarantee: it depends on the capture program.',
+    'Той самий системний прапорець. Якщо під час дзвінка попросять показати екран, вікна Serotonin можуть не потрапити в потік — але ви їх бачите. Не гарантія: залежить від програми захоплення.',
+    '同一个系统标志。如果通话中被要求共享屏幕，Serotonin 的窗口可能不会出现在画面中 — 但您自己能看到。这不是保证：取决于捕获程序。'
   ],
   '. Ключи — в отдельном файле, зашифрованном macOS (Связка ключей). Сырое аудио не сохраняется.': [
     '. Keys are in a separate file encrypted by macOS (Keychain). Raw audio is never saved.',
@@ -511,9 +511,9 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     '历史记录仅保存在此电脑上（SQLite）'
   ],
   'История не сохраняется': ['History is not saved', 'Історія не зберігається', '不保存历史记录'],
-  'Copilot — слушает': ['Copilot — listening', 'Copilot — слухає', 'Copilot — 正在聆听'],
-  'Copilot — пауза': ['Copilot — paused', 'Copilot — пауза', 'Copilot — 已暂停'],
-  'Открыть Copilot': ['Open Copilot', 'Відкрити Copilot', '打开 Copilot'],
+  'Serotonin — слушает': ['Serotonin — listening', 'Serotonin — слухає', 'Serotonin — 正在聆听'],
+  'Serotonin — пауза': ['Serotonin — paused', 'Serotonin — пауза', 'Serotonin — 已暂停'],
+  'Открыть Serotonin': ['Open Serotonin', 'Відкрити Serotonin', '打开 Serotonin'],
   'Показать/скрыть подсказки': ['Show/hide hints', 'Показати/сховати підказки', '显示/隐藏提示'],
   Пауза: ['Pause', 'Пауза', '暂停'],
   Продолжить: ['Resume', 'Продовжити', '继续'],
@@ -689,7 +689,7 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     '系统加密（DPAPI）不可用 — 密钥未保存'
   ],
   // main/windows
-  'Copilot — подсказки': ['Copilot — hints', 'Copilot — підказки', 'Copilot — 提示'],
+  'Serotonin — подсказки': ['Serotonin — hints', 'Serotonin — підказки', 'Serotonin — 提示'],
   // renderer/dashboard
   Главная: ['Home', 'Головна', '主页'],
   История: ['History', 'Історія', '历史记录'],
@@ -850,7 +850,7 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
   Назад: ['Back', 'Назад', '返回'],
   Пропустить: ['Skip', 'Пропустити', '跳过'],
   Далее: ['Next', 'Далі', '下一步'],
-  'Добро пожаловать в Copilot': ['Welcome to Copilot', 'Ласкаво просимо до Copilot', '欢迎使用 Copilot'],
+  'Добро пожаловать в Serotonin': ['Welcome to Serotonin', 'Ласкаво просимо до Serotonin', '欢迎使用 Serotonin'],
   'Помощник слушает разговор, вовремя замечает вопрос и показывает короткий ответ с опорой на ваше резюме. Распознавание речи — на этом компьютере, модель для ответов вы выбираете сами.':
     [
       'The assistant listens to the conversation, catches the question in time and shows a short answer grounded in your CV. Speech recognition runs on this computer; you pick the answer model yourself.',
@@ -921,11 +921,11 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     '{provider} · {model} · 首个 token {v} 秒'
   ],
   'Последнее: согласие и честность': ['Last step: consent and honesty', 'Останнє: згода і чесність', '最后一步：同意与诚信'],
-  'Записывать звук и использовать AI-подсказки можно только там, где это разрешено правилами и участники согласны. Copilot не обходит прокторинг и средства контроля и не обещает невидимости.':
+  'Записывать звук и использовать AI-подсказки можно только там, где это разрешено правилами и участники согласны. Serotonin не обходит прокторинг и средства контроля и не обещает невидимости.':
     [
-      'Record audio and use AI hints only where the rules allow it and participants agree. Copilot does not bypass proctoring or monitoring and does not promise invisibility.',
-      'Записувати звук і використовувати AI-підказки можна лише там, де це дозволено правилами і учасники згодні. Copilot не обходить прокторинг і засоби контролю та не обіцяє невидимості.',
-      '只有在规则允许且参与者同意的情况下，才可以录音并使用 AI 提示。Copilot 不会绕过监考或监控工具，也不承诺隐身。'
+      'Record audio and use AI hints only where the rules allow it and participants agree. Serotonin does not bypass proctoring or monitoring and does not promise invisibility.',
+      'Записувати звук і використовувати AI-підказки можна лише там, де це дозволено правилами і учасники згодні. Serotonin не обходить прокторинг і засоби контролю та не обіцяє невидимості.',
+      '只有在规则允许且参与者同意的情况下，才可以录音并使用 AI 提示。Serotonin 不会绕过监考或监控工具，也不承诺隐身。'
     ],
   'Сохранять историю сессий на этом компьютере': [
     'Keep session history on this computer',
@@ -1288,11 +1288,11 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'Приховувати із захоплення і головне вікно, і вибір області',
     '同时在捕获中隐藏主窗口和区域选择'
   ],
-  'Тот же флаг Windows. Если на звонке попросят показать экран, окна Copilot не попадут в поток — но вы их видите. Не гарантия: зависит от программы захвата.':
+  'Тот же флаг Windows. Если на звонке попросят показать экран, окна Serotonin не попадут в поток — но вы их видите. Не гарантия: зависит от программы захвата.':
     [
-      'The same Windows flag. If you are asked to share your screen on a call, Copilot windows stay out of the stream — but you still see them. Not a guarantee: it depends on the capture program.',
-      'Той самий прапорець Windows. Якщо під час дзвінка попросять показати екран, вікна Copilot не потраплять у потік — але ви їх бачите. Не гарантія: залежить від програми захоплення.',
-      '同一个 Windows 标志。如果通话中被要求共享屏幕，Copilot 的窗口不会出现在画面中 — 但您自己能看到。这不是保证：取决于捕获程序。'
+      'The same Windows flag. If you are asked to share your screen on a call, Serotonin windows stay out of the stream — but you still see them. Not a guarantee: it depends on the capture program.',
+      'Той самий прапорець Windows. Якщо під час дзвінка попросять показати екран, вікна Serotonin не потраплять у потік — але ви їх бачите. Не гарантія: залежить від програми захоплення.',
+      '同一个 Windows 标志。如果通话中被要求共享屏幕，Serotonin 的窗口不会出现在画面中 — 但您自己能看到。这不是保证：取决于捕获程序。'
     ],
   'Окно и трей': ['Window & tray', 'Вікно й трей', '窗口与托盘'],
   'Сворачивать в трей при закрытии и сворачивании': [
@@ -1422,7 +1422,7 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'Перевірить ключі, розпізнавання, з’єднання з моделями, гарячі клавіші, захист вікна, офлайн-режим і базу.',
     '将检查密钥、语音识别、模型连接、快捷键、窗口保护、离线模式和数据库。'
   ],
-  'Проблема в Copilot': ['Problem in Copilot', 'Проблема в Copilot', 'Copilot 出现问题'],
+  'Проблема в Serotonin': ['Problem in Serotonin', 'Проблема в Serotonin', 'Serotonin 出现问题'],
   'Журнал (без ключей и текстов разговоров)': ['Log (no keys or conversation text)', 'Журнал (без ключів і текстів розмов)', '日志（不含密钥和对话文本）'],
   Пусто: ['Empty', 'Порожньо', '空'],
   // renderer/dashboard

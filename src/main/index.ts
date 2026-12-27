@@ -15,7 +15,7 @@ import {
   Tray
 } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, homedir, release, totalmem, userInfo } from 'node:os'
 import { join } from 'node:path'
 import type { PrivacyPane } from '@shared/media'
@@ -74,21 +74,14 @@ bypassProxyForLoopback(process.env)
 if (forbiddenSwitch(app, __COPILOT_QA__)) process.exit(1)
 ignoreDevServer(app, process.env)
 requireValidCertificates(app, process.env)
-app.setAppUserModelId(__COPILOT_QA__ ? 'app.copilot.qa' : 'app.copilot')
+app.setAppUserModelId(__COPILOT_QA__ ? 'app.serotonin.qa' : 'app.serotonin')
 // I keep runtime data outside OneDrive/Cyrillic paths: whisper.cpp opens model files with ANSI APIs.
-// The app was renamed kairos-m → copilot; I move the old data folder once so settings and models carry over.
+// The original Copilot keeps its data in a folder of its own; both apps can live on one computer.
 const dataHome = app.getPath('appData')
-const newData = join(dataHome, 'copilot')
-const oldData = join(dataHome, 'kairos-m')
 const qaData = __COPILOT_QA__
   ? qaDataDir({ switched: app.commandLine.getSwitchValue('user-data-dir'), appData: dataHome, home: homedir(), ownHome: userInfo().homedir })
   : null
-try {
-  if (!qaData && !existsSync(newData) && existsSync(oldData)) renameSync(oldData, newData)
-} catch {
-  // a locked file aborts the move; fall back to whichever folder exists
-}
-app.setPath('userData', qaData ?? (existsSync(newData) ? newData : oldData))
+app.setPath('userData', qaData ?? join(dataHome, 'serotonin'))
 // I key the lock by userData, so it has to come after setPath; app.quit() alone would leave this module
 // running, and a second instance would run migrations and mark the live session as interrupted.
 if (!app.requestSingleInstanceLock()) process.exit(0)
@@ -307,7 +300,7 @@ function makeDashboard(): BrowserWindow {
     // I nudge once so the window doesn't just "vanish" the first time.
     if (!trayHintShown && tray) {
       trayHintShown = true
-      tray.displayBalloon?.({ title: 'Copilot', content: t('Свёрнуто в трей. Нажмите значок, чтобы открыть.') })
+      tray.displayBalloon?.({ title: 'Serotonin', content: t('Свёрнуто в трей. Нажмите значок, чтобы открыть.') })
     }
   }
   w.on('close', (e) => {
@@ -557,10 +550,10 @@ function trayImage(icon: Electron.NativeImage): Electron.NativeImage {
 function refreshTray(): void {
   if (!tray) return
   const active = sessionMgr.active
-  tray.setToolTip(active ? (sessionMgr.snap.listening ? t('Copilot — слушает') : t('Copilot — пауза')) : 'Copilot')
+  tray.setToolTip(active ? (sessionMgr.snap.listening ? t('Serotonin — слушает') : t('Serotonin — пауза')) : 'Serotonin')
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: t('Открыть Copilot'), click: showDashboard },
+      { label: t('Открыть Serotonin'), click: showDashboard },
       { label: t('Показать/скрыть подсказки'), click: toggleOverlay },
       active
         ? { label: sessionMgr.snap.listening ? t('Пауза') : t('Продолжить'), click: toggleListen }
@@ -825,7 +818,7 @@ function registerIpc(): void {
   handle('km:history:export', async (id: string, fmt: 'md' | 'json') => {
     const content = exportSession(db.sessionDetail(id), fmt)
     const r = await dialog.showSaveDialog(dashboard!, {
-      defaultPath: `copilot-session-${id.slice(0, 8)}.${fmt}`,
+      defaultPath: `serotonin-session-${id.slice(0, 8)}.${fmt}`,
       filters: [{ name: fmt.toUpperCase(), extensions: [fmt] }]
     })
     if (r.canceled || !r.filePath) return null

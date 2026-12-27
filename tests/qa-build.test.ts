@@ -13,7 +13,7 @@ const qa = createRequire(__filename)('../scripts/qa-builder.cjs')
 describe('installing a QA build', () => {
   it('does not replace the release: the system takes it for another program', () => {
     // The registry keys and the installer's mutex come from appId.
-    expect(qa.appId).toBe('app.copilot.qa')
+    expect(qa.appId).toBe('app.serotonin.qa')
     expect(qa.appId).not.toBe(build.appId)
     expect(qa.productName).not.toBe(build.productName)
     expect(qa.nsis.guid).toBeUndefined()
@@ -33,16 +33,16 @@ describe('installing a QA build', () => {
   })
 
   it('keeps what the scenarios rely on', () => {
-    expect(qa.win.executableName).toBe('Copilot')
+    expect(qa.win.executableName).toBe('Serotonin')
     expect(qa.directories.output).toBe('release-qa')
   })
 
   it('leaves the release as it is', () => {
-    expect(build.appId).toBe('app.copilot')
-    expect(build.productName).toBe('Copilot')
+    expect(build.appId).toBe('app.serotonin')
+    expect(build.productName).toBe('Serotonin')
     expect(build.extraMetadata).toBeUndefined()
-    expect(build.nsis).toMatchObject({ include: 'resources/installer.nsh', shortcutName: 'Copilot', uninstallDisplayName: 'Copilot' })
-    expect(pkg).toMatchObject({ name: 'copilot', productName: 'Copilot' })
+    expect(build.nsis).toMatchObject({ include: 'resources/installer.nsh', shortcutName: 'Serotonin', uninstallDisplayName: 'Serotonin' })
+    expect(pkg).toMatchObject({ name: 'serotonin', productName: 'Serotonin' })
   })
 })
 
@@ -60,9 +60,9 @@ describe('the data of a QA build', () => {
   })
   afterAll(() => rmSync(root, { recursive: true, force: true }))
 
-  it('is not the data of the installed Copilot', () => {
-    expect(qaDataDir({ switched: '', appData: roaming(own), home: own, ownHome: own })).toBe(join(roaming(own), 'copilot-qa'))
-    expect(qaDataDir({ switched: '', appData: roaming(own), home: own.toUpperCase() + '/', ownHome: own })).toBe(join(roaming(own), 'copilot-qa'))
+  it('is not the data of the installed Serotonin', () => {
+    expect(qaDataDir({ switched: '', appData: roaming(own), home: own, ownHome: own })).toBe(join(roaming(own), 'serotonin-qa'))
+    expect(qaDataDir({ switched: '', appData: roaming(own), home: own.toUpperCase() + '/', ownHome: own })).toBe(join(roaming(own), 'serotonin-qa'))
   })
 
   it('is where --user-data-dir says', () => {
@@ -77,15 +77,16 @@ describe('the data of a QA build', () => {
   })
 
   it('is not the installed one when only the home variable is changed', () => {
-    expect(qaDataDir({ switched: '', appData: roaming(own), home: test, ownHome: own })).toBe(join(roaming(own), 'copilot-qa'))
-    expect(qaDataDir({ switched: '', appData: roaming(own), home: join(root, 'none'), ownHome: own })).toBe(join(roaming(own), 'copilot-qa'))
+    expect(qaDataDir({ switched: '', appData: roaming(own), home: test, ownHome: own })).toBe(join(roaming(own), 'serotonin-qa'))
+    expect(qaDataDir({ switched: '', appData: roaming(own), home: join(root, 'none'), ownHome: own })).toBe(join(roaming(own), 'serotonin-qa'))
   })
 
   it('is chosen by the app, which then leaves the folders of the release alone', () => {
     const code = readFileSync(join(ROOT, 'src/main/index.ts'), 'utf8')
     expect(code).toMatch(/const qaData = __COPILOT_QA__\s*\? qaDataDir\(/)
-    expect(code).toMatch(/if \(!qaData && [^\n]*renameSync\(oldData, newData\)/)
-    expect(code).toContain("app.setPath('userData', qaData ?? (existsSync(newData) ? newData : oldData))")
-    expect(code).toContain("setAppUserModelId(__COPILOT_QA__ ? 'app.copilot.qa' : 'app.copilot')")
+    expect(code).toContain("app.setPath('userData', qaData ?? join(dataHome, 'serotonin'))")
+    // The original Copilot may be installed beside it, and its data is not ours to move.
+    expect(code).not.toMatch(/renameSync|'copilot'/)
+    expect(code).toContain("setAppUserModelId(__COPILOT_QA__ ? 'app.serotonin.qa' : 'app.serotonin')")
   })
 })

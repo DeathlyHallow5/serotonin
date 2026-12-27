@@ -177,7 +177,7 @@ function MacPermissions() {
       {missing.includes('screen') && (
         <span>{t('Нет доступа «Запись экрана и системного звука»: без него не слышен собеседник и не работают снимки экрана.')}</span>
       )}
-      <span>{t('Включите Copilot в списке и перезапустите приложение.')}</span>
+      <span>{t('Включите Serotonin в списке и перезапустите приложение.')}</span>
       <div className="row">
         {missing.map((k) => (
           <PrivacyButton key={k} pane={k} />
@@ -290,7 +290,7 @@ export function DeviceSettings({ ctx }: { ctx: Ctx }) {
         />
         {isMac ? (
           <>
-            <div className="small muted">{t('Если при проверке тишина, хотя звук играет, посмотрите, включён ли Copilot в этом списке.')}</div>
+            <div className="small muted">{t('Если при проверке тишина, хотя звук играет, посмотрите, включён ли Serotonin в этом списке.')}</div>
             <div className="row">
               <PrivacyButton pane="screen" />
             </div>
