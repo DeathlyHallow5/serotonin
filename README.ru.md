@@ -8,6 +8,8 @@
 
 <img alt="Windows: 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="Speech: local" src="https://img.shields.io/badge/Speech-local-a9bdf5?style=flat-square&amp;labelColor=141416">
 
+<a href="https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe"><img alt="Скачать для Windows" src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Windows-ffb765?style=for-the-badge"></a>
+
 <img src="docs/screenshots/ru/home.png" alt="Serotonin" width="100%">
 
 </div>
@@ -42,6 +44,14 @@ Serotonin – проект из одной серии с [Adrenaline](https://gi
 - Профиль собеседования Web Penetration Testing: распознаванию подсказываются термины из безопасности.
 - Новый дизайн главного окна, настройки, окна с ответом и выбора области экрана, в тёмной и светлой теме.
 
+<img src="docs/screenshots/ru/guide.png" alt="Гайд показывает, где что находится, и ведёт к нужному месту стрелкой" width="100%">
+
+Гайд показывает, где что находится, и ведёт к нужному месту стрелкой.
+
+<img src="docs/screenshots/ru/recap.png" alt="Итоги собеседования: слабые места, что подтянуть и разбор каждого ответа" width="100%">
+
+Итоги собеседования: слабые места, что подтянуть и разбор каждого ответа.
+
 <img src="docs/screenshots/ru/light.png" alt="Serotonin" width="100%">
 
 ## Возможности
@@ -55,7 +65,19 @@ Serotonin – проект из одной серии с [Adrenaline](https://gi
 
 ## Установка
 
-Готового установщика у этой версии пока нет, она запускается из исходного кода. Нужны Windows 10 или 11 (64-бит), процессор с AVX, [Node.js 24](https://nodejs.org) и [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+1. Скачайте [установщик](https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe) (≈170 МБ). Все версии лежат на странице [Releases](https://github.com/DeathlyHallow5/serotonin/releases).
+2. Запустите файл. Установщик не подписан сертификатом, поэтому Windows может показать синее окно: «Подробнее» → «Выполнить в любом случае». Контрольная сумма файла указана на странице релиза.
+3. Выберите папку, ярлыки и запуск вместе с Windows.
+
+Нужны Windows 10 или 11 (64-бит), процессор с AVX и [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). Модель распознавания речи приложение скачает само, когда вы её выберете.
+
+При первом запуске мастер спросит язык, звуковые устройства, модель распознавания и модель для ответов. У оригинала есть и экспериментальная сборка для macOS, но эта версия на Mac не проверялась.
+
+<img src="docs/screenshots/ru/setup.png" alt="Установка" width="100%">
+
+### Из исходного кода
+
+Нужен [Node.js 24](https://nodejs.org).
 
 ```powershell
 git clone https://github.com/DeathlyHallow5/serotonin.git
@@ -64,10 +86,6 @@ npm ci
 npm run build
 npm start
 ```
-
-При первом запуске мастер спросит язык, звуковые устройства, модель распознавания и модель для ответов. У оригинала есть и экспериментальная сборка для macOS, но эта версия на Mac не проверялась.
-
-<img src="docs/screenshots/ru/setup.png" alt="Установка" width="100%">
 
 ### Модели распознавания речи
 

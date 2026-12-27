@@ -8,6 +8,8 @@
 
 <img alt="Windows: 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="Speech: local" src="https://img.shields.io/badge/Speech-local-a9bdf5?style=flat-square&amp;labelColor=141416">
 
+<a href="https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe"><img alt="下载 Windows 版" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88-ffb765?style=for-the-badge"></a>
+
 <img src="docs/screenshots/zh/home.png" alt="Serotonin" width="100%">
 
 </div>
@@ -42,6 +44,14 @@ Serotonin 与网站和 API 漏洞扫描器 [Adrenaline](https://github.com/Death
 - Web Penetration Testing 面试档案，并向语音识别提供安全术语提示。
 - 全新设计的主窗口、设置向导、回答窗口和屏幕区域选择，提供深色和浅色主题。
 
+<img src="docs/screenshots/zh/guide.png" alt="使用指南用箭头指出各项功能的位置" width="100%">
+
+使用指南用箭头指出各项功能的位置。
+
+<img src="docs/screenshots/zh/recap.png" alt="面试总结：薄弱之处、需要加强的内容以及逐题分析" width="100%">
+
+面试总结：薄弱之处、需要加强的内容以及逐题分析。
+
 <img src="docs/screenshots/zh/light.png" alt="Serotonin" width="100%">
 
 ## 功能
@@ -55,7 +65,19 @@ Serotonin 与网站和 API 漏洞扫描器 [Adrenaline](https://github.com/Death
 
 ## 安装
 
-本版本暂无现成的安装程序，需要从源代码运行。您需要 Windows 10 或 11（64 位）、支持 AVX 的处理器、[Node.js 24](https://nodejs.org) 和 [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
+1. 下载[安装程序](https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe)（约 170 MB）。所有版本见 [Releases](https://github.com/DeathlyHallow5/serotonin/releases) 页面。
+2. 运行该文件。安装程序没有数字签名，Windows 可能会显示蓝色窗口：点击“更多信息”→“仍要运行”。文件校验和见发布页面。
+3. 选择安装文件夹、快捷方式以及是否随 Windows 启动。
+
+需要 Windows 10 或 11（64 位）、支持 AVX 的处理器以及 [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)。选择语音识别模型后，应用会自动下载。
+
+首次启动时，设置向导会询问语言、音频设备、识别模型和回答模型。原项目还有实验性的 macOS 版本，但本版本未在 Mac 上测试过。
+
+<img src="docs/screenshots/zh/setup.png" alt="安装" width="100%">
+
+### 从源代码运行
+
+需要 [Node.js 24](https://nodejs.org)。
 
 ```powershell
 git clone https://github.com/DeathlyHallow5/serotonin.git
@@ -64,10 +86,6 @@ npm ci
 npm run build
 npm start
 ```
-
-首次启动时，设置向导会询问语言、音频设备、识别模型和回答模型。原项目还有实验性的 macOS 版本，但本版本未在 Mac 上测试过。
-
-<img src="docs/screenshots/zh/setup.png" alt="安装" width="100%">
 
 ### 语音识别模型
 

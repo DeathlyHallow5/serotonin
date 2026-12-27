@@ -8,6 +8,8 @@ A desktop assistant for job interviews and work calls. It listens to the convers
 
 <img alt="Windows: 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-ffb765?style=flat-square&amp;labelColor=141416"> <img alt="Speech: local" src="https://img.shields.io/badge/Speech-local-a9bdf5?style=flat-square&amp;labelColor=141416">
 
+<a href="https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-ffb765?style=for-the-badge"></a>
+
 <img src="docs/screenshots/en/home.png" alt="Serotonin" width="100%">
 
 </div>
@@ -42,6 +44,14 @@ The conversation and the answers in the pictures are examples.
 - A Web Penetration Testing interview profile, with security terms given to the recogniser as hints.
 - A new design for the main window, the setup, the answer window and the screen area picker, in a dark and a light theme.
 
+<img src="docs/screenshots/en/guide.png" alt="The guide shows where everything is and leads to each place with an arrow" width="100%">
+
+The guide shows where everything is and leads to each place with an arrow.
+
+<img src="docs/screenshots/en/recap.png" alt="Interview review: weak spots, what to work on and every answer in detail" width="100%">
+
+Interview review: weak spots, what to work on and every answer in detail.
+
 <img src="docs/screenshots/en/light.png" alt="Serotonin" width="100%">
 
 ## Features
@@ -55,7 +65,19 @@ The conversation and the answers in the pictures are examples.
 
 ## Installation
 
-There is no ready installer for this version yet, so it runs from the source code. You need Windows 10 or 11 (64-bit), a processor with AVX, [Node.js 24](https://nodejs.org) and [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+1. Download the [installer](https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe) (≈170 MB). All versions are on the [Releases](https://github.com/DeathlyHallow5/serotonin/releases) page.
+2. Run the file. The installer is not signed, so Windows may show a blue window: “More info” → “Run anyway”. The checksum of the file is on the release page.
+3. Choose the folder, the shortcuts and whether to start with Windows.
+
+You need Windows 10 or 11 (64-bit), a processor with AVX and [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). The app downloads the speech recognition model itself once you choose it.
+
+On the first start the setup asks for the language, the sound devices, the recognition model and the answer model. The original project also has an experimental macOS build; this version has not been checked on a Mac.
+
+<img src="docs/screenshots/en/setup.png" alt="Installation" width="100%">
+
+### From the source code
+
+You need [Node.js 24](https://nodejs.org).
 
 ```powershell
 git clone https://github.com/DeathlyHallow5/serotonin.git
@@ -64,10 +86,6 @@ npm ci
 npm run build
 npm start
 ```
-
-On the first start the setup asks for the language, the sound devices, the recognition model and the answer model. The original project also has an experimental macOS build; this version has not been checked on a Mac.
-
-<img src="docs/screenshots/en/setup.png" alt="Installation" width="100%">
 
 ### Speech recognition models
 
