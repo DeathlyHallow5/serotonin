@@ -27,15 +27,119 @@ export const STYLE_LABEL: Record<Profile['style'], string> = {
 
 const KIND_LABEL: Record<KnowledgeDoc['kind'], string> = { cv: tk('Резюме'), jd: tk('Вакансия'), notes: tk('Заметки') }
 
-export function ProfilePage({ ctx }: { ctx: Ctx }) {
-  const [profiles, reload] = useAsync(() => api.profiles.list(), [])
-  const active = profiles?.find((p) => p.id === ctx.settings.activeProfileId) ?? profiles?.[0]
-  const [draft, setDraft] = useState<Profile | null>(null)
-  const [docs, reloadDocs] = useAsync(() => (active ? api.knowledge.list(active.id) : Promise.resolve([])), [active?.id])
+export function ProfileDocs({ profileId }: { profileId: string }) {
+  const [docs, reloadDocs] = useAsync(() => api.knowledge.list(profileId), [profileId])
   const [err, setErr] = useState<string | null>(null)
   const [warn, setWarn] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
   const [paste, setPaste] = useState<{ kind: KnowledgeDoc['kind']; text: string } | null>(null)
+
+  const importDoc = async (kind: KnowledgeDoc['kind']) => {
+    setErr(null)
+    setWarn(null)
+    setImporting(true)
+    try {
+      const r = await api.knowledge.import(profileId, kind)
+      setWarn(r?.warning ?? null)
+      reloadDocs()
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="row between wrap">
+        <h2>{t('Документы профиля')}</h2>
+        <div className="row wrap">
+          {(['cv', 'jd', 'notes'] as const).map((k) => (
+            <button key={k} className="btn sm" disabled={importing} onClick={() => void importDoc(k)}>
+              {t('+ {v} (файл)', { v: t(KIND_LABEL[k]) })}
+            </button>
+          ))}
+          <button className="btn sm ghost" onClick={() => setPaste({ kind: 'jd', text: '' })}>
+            {t('Вставить текст')}
+          </button>
+        </div>
+      </div>
+      <div className="small muted">
+        {t('PDF, DOCX, TXT, MD. Текст извлекается и индексируется на этом компьютере. В ответ попадают только подходящие к вопросу фрагменты.')}
+      </div>
+      <ErrorText text={err} />
+      {warn && <div className="banner warn small">{warn}</div>}
+      {paste && (
+        <div className="col">
+          <div className="row">
+            <select
+              className="input"
+              style={{ width: 160 }}
+              value={paste.kind}
+              onChange={(e) => setPaste({ ...paste, kind: e.target.value as KnowledgeDoc['kind'] })}
+            >
+              {(['cv', 'jd', 'notes'] as const).map((k) => (
+                <option key={k} value={k}>
+                  {t(KIND_LABEL[k])}
+                </option>
+              ))}
+            </select>
+          </div>
+          <textarea
+            className="input"
+            style={{ minHeight: 160 }}
+            value={paste.text}
+            onChange={(e) => setPaste({ ...paste, text: e.target.value })}
+            placeholder={t('Вставьте текст вакансии или резюме')}
+          />
+          <div className="row">
+            <button
+              className="btn primary sm"
+              disabled={!paste.text.trim()}
+              onClick={async () => {
+                await api.knowledge.addText(profileId, paste.kind, t('{v} (вставка)', { v: t(KIND_LABEL[paste.kind]) }), paste.text)
+                setPaste(null)
+                reloadDocs()
+              }}
+            >
+              {t('Добавить')}
+            </button>
+            <button className="btn sm ghost" onClick={() => setPaste(null)}>
+              {t('Отмена')}
+            </button>
+          </div>
+        </div>
+      )}
+      {docs?.length ? (
+        <div className="col" style={{ gap: 4 }}>
+          {docs.map((d) => (
+            <div key={d.id} className="row small doc-row">
+              <span className="chip">{t(KIND_LABEL[d.kind])}</span>
+              <span className="grow">{d.name}</span>
+              <span className="faint">{t('{chunks} фрагм.', { chunks: d.chunks })}</span>
+              <button
+                className="btn ghost sm danger"
+                onClick={async () => {
+                  await api.knowledge.remove(d.id)
+                  reloadDocs()
+                }}
+              >
+                {t('Удалить')}
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="banner small">{t('Документов нет. Без резюме ответы будут общими — личный опыт не будет придумываться.')}</div>
+      )}
+    </>
+  )
+}
+
+export function ProfilePage({ ctx }: { ctx: Ctx }) {
+  const [profiles, reload] = useAsync(() => api.profiles.list(), [])
+  const active = profiles?.find((p) => p.id === ctx.settings.activeProfileId) ?? profiles?.[0]
+  const [draft, setDraft] = useState<Profile | null>(null)
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
@@ -49,21 +153,6 @@ export function ProfilePage({ ctx }: { ctx: Ctx }) {
     setSaved(true)
     setTimeout(() => setSaved(false), 1500)
     reload()
-  }
-
-  const importDoc = async (kind: KnowledgeDoc['kind']) => {
-    setErr(null)
-    setWarn(null)
-    setImporting(true)
-    try {
-      const r = await api.knowledge.import(draft.id, kind)
-      setWarn(r?.warning ?? null)
-      reloadDocs()
-    } catch (e) {
-      setErr((e as Error).message)
-    } finally {
-      setImporting(false)
-    }
   }
 
   return (
@@ -158,87 +247,7 @@ export function ProfilePage({ ctx }: { ctx: Ctx }) {
       </section>
 
       <section className="card col">
-        <div className="row between">
-          <h2>{t('Документы профиля')}</h2>
-          <div className="row">
-            {(['cv', 'jd', 'notes'] as const).map((k) => (
-              <button key={k} className="btn sm" disabled={importing} onClick={() => void importDoc(k)}>
-                {t('+ {v} (файл)', { v: t(KIND_LABEL[k]) })}
-              </button>
-            ))}
-            <button className="btn sm ghost" onClick={() => setPaste({ kind: 'jd', text: '' })}>
-              {t('Вставить текст')}
-            </button>
-          </div>
-        </div>
-        <div className="small muted">
-          {t('PDF, DOCX, TXT, MD. Текст извлекается и индексируется на этом компьютере. В ответ попадают только подходящие к вопросу фрагменты.')}
-        </div>
-        <ErrorText text={err} />
-        {warn && <div className="banner warn small">{warn}</div>}
-        {paste && (
-          <div className="col">
-            <div className="row">
-              <select
-                className="input"
-                style={{ width: 160 }}
-                value={paste.kind}
-                onChange={(e) => setPaste({ ...paste, kind: e.target.value as KnowledgeDoc['kind'] })}
-              >
-                {(['cv', 'jd', 'notes'] as const).map((k) => (
-                  <option key={k} value={k}>
-                    {t(KIND_LABEL[k])}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <textarea
-              className="input"
-              style={{ minHeight: 160 }}
-              value={paste.text}
-              onChange={(e) => setPaste({ ...paste, text: e.target.value })}
-              placeholder={t('Вставьте текст вакансии или резюме')}
-            />
-            <div className="row">
-              <button
-                className="btn primary sm"
-                disabled={!paste.text.trim()}
-                onClick={async () => {
-                  await api.knowledge.addText(draft.id, paste.kind, t('{v} (вставка)', { v: t(KIND_LABEL[paste.kind]) }), paste.text)
-                  setPaste(null)
-                  reloadDocs()
-                }}
-              >
-                {t('Добавить')}
-              </button>
-              <button className="btn sm ghost" onClick={() => setPaste(null)}>
-                {t('Отмена')}
-              </button>
-            </div>
-          </div>
-        )}
-        {docs?.length ? (
-          <div className="col" style={{ gap: 4 }}>
-            {docs.map((d) => (
-              <div key={d.id} className="row small doc-row">
-                <span className="chip">{t(KIND_LABEL[d.kind])}</span>
-                <span className="grow">{d.name}</span>
-                <span className="faint">{t('{chunks} фрагм.', { chunks: d.chunks })}</span>
-                <button
-                  className="btn ghost sm danger"
-                  onClick={async () => {
-                    await api.knowledge.remove(d.id)
-                    reloadDocs()
-                  }}
-                >
-                  {t('Удалить')}
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="banner small">{t('Документов нет. Без резюме ответы будут общими — личный опыт не будет придумываться.')}</div>
-        )}
+        <ProfileDocs profileId={draft.id} />
       </section>
     </div>
   )

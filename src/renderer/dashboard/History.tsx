@@ -3,13 +3,14 @@ import { useState } from 'react'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
 import { Markdown } from '../lib/md'
+import { RecapView } from './RecapView'
 import { fmtDate } from './ui'
 
-export function History() {
+export function History({ initial }: { initial?: string }) {
   const [q, setQ] = useState('')
   const [list, reload] = useAsync(() => api.history.list(q), [q])
-  const [open, setOpen] = useState<string | null>(null)
-  const [detail] = useAsync(() => (open ? api.history.get(open) : Promise.resolve(null)), [open])
+  const [open, setOpen] = useState<string | null>(initial ?? null)
+  const [detail, reloadDetail] = useAsync(() => (open ? api.history.get(open) : Promise.resolve(null)), [open])
   const [msg, setMsg] = useState<string | null>(null)
   const [confirmAll, setConfirmAll] = useState(false)
 
@@ -69,13 +70,13 @@ export function History() {
           )}
         </div>
         <div className="card col scroll hist-detail">
-          {!detail ? (
+          {!open || !detail?.session || detail.session.id !== open ? (
             <div className="muted">{t('Выберите сессию слева.')}</div>
           ) : (
             <>
               <div className="row between">
-                <h2>{String(detail.session?.title ?? '')}</h2>
-                <div className="row">
+                <h2>{String(detail.session.title ?? '')}</h2>
+                <div className="row hist-actions">
                   <button className="btn sm" onClick={async () => setMsg((await api.history.export(open!, 'md')) ? t('Экспортировано в Markdown') : null)}>
                     {t('Экспорт .md')}
                   </button>
@@ -87,6 +88,8 @@ export function History() {
                   </button>
                 </div>
               </div>
+              <RecapView key={open} sessionId={open} recap={detail.recap} hasTranscript={detail.segments.length > 0} onReady={reloadDetail} />
+              {!!detail.questions.length && <h2>{t('Подсказки во время разговора')}</h2>}
               {[...new Map(detail.questions.map((x) => [String(x.id), x])).values()].map((qq) => (
                 <div key={String(qq.id)} className="col" style={{ gap: 4 }}>
                   <h3>{String(qq.text)}</h3>
@@ -100,7 +103,7 @@ export function History() {
                     ))}
                 </div>
               ))}
-              <h3 className="muted">{t('Транскрипт')}</h3>
+              <h2>{t('Транскрипт')}</h2>
               <div className="col small" style={{ gap: 3 }}>
                 {detail.segments.map((s) => (
                   <div key={String(s.id)}>

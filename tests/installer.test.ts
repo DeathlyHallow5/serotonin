@@ -76,7 +76,11 @@ describe('the installer script', () => {
   it('never deletes a folder with its contents', () => {
     const code = nsh.replace(/^\s*#.*$/gm, '')
     expect(code).toMatch(/^!macro customRemoveFiles$/m)
-    expect(code).not.toMatch(/RMDir\s+\/r/i)
+    // The one exception is the app's own data, in a section the user has to tick (/o).
+    expect([...code.matchAll(/RMDir\s+\/r.*/gi)].map((m) => m[0])).toEqual(['RMDir /r "$APPDATA\\${COPILOT_DATA}"'])
+    expect(code.replaceAll('\r\n', '\n')).toMatch(/!macro customUnInstallSection\n  Section \/o "un\.[^\n]*\n    SetShellVarContext current\n    RMDir \/r/)
+    expect(nsh).toContain('!define COPILOT_DATA "serotonin"')
+    expect(readFileSync(join(ROOT, 'scripts/qa-installer.nsh'), 'utf8')).toMatch(/!define COPILOT_DATA "serotonin-qa"[\s\S]*!include/)
     expect(code).not.toMatch(/Delete\s.*\*/i)
   })
 
@@ -96,5 +100,13 @@ describe('the installer script', () => {
   it('refuses a foreign folder both silently and in the wizard', () => {
     expect(nsh).toMatch(/!macro customInit[\s\S]*Call copilotCheckDir[\s\S]*SetErrorLevel 3\s+Quit/)
     expect(nsh).toMatch(/!macro customPageAfterChangeDir\s+Page custom copilotDirPage/)
+  })
+
+  it('says everything in each language the installer offers', () => {
+    const ids = { en_US: 'ENGLISH', ru_RU: 'RUSSIAN', uk_UA: 'UKRAINIAN', zh_CN: 'SIMPCHINESE', pl_PL: 'POLISH' }
+    expect(build.nsis.installerLanguages).toEqual(Object.keys(ids))
+    const said = [...nsh.matchAll(/LangString (copilot_\w+) \$\{LANG_(\w+)\} "[^"]+"/g)].map((m) => `${m[1]} ${m[2]}`)
+    const used = new Set([...nsh.matchAll(/\$\((copilot_\w+)\)/g)].map((m) => m[1]))
+    expect(said.sort()).toEqual([...used].flatMap((k) => Object.values(ids).map((l) => `${k} ${l}`)).sort())
   })
 })

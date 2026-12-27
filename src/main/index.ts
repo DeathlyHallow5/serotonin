@@ -50,6 +50,7 @@ import { stopImports } from './context/isolate'
 import { chunkText } from './context/retrieval'
 import { runDiagnostics } from './diagnostics'
 import { exportSession } from './export'
+import { Recaps } from './session/recap'
 import { bypassProxyForLoopback, forbiddenSwitch, ignoreDevServer, requireValidCertificates } from './lockdown'
 import { buildReport } from './report'
 import { ensureMicrophone, mediaAccess, openPrivacyPane, screenSources } from './media/permissions'
@@ -66,7 +67,7 @@ import { redact, redactDeep } from './storage/redact'
 import { SecretStore } from './storage/secrets'
 import { normalizeAccelerator } from '@shared/shortcuts'
 import { SettingsStore } from './storage/settings'
-import { appIcon, trayTemplateIcon } from './util/png'
+import { trayTemplateIcon } from './util/png'
 import { createDashboard, createOverlay, createPicker, displayProtectionSupported, sanitizeBounds, titleBarColors } from './windows/windows'
 
 bypassProxyForLoopback(process.env)
@@ -103,6 +104,7 @@ let assets: AsrAssets
 let ocr: Ocr
 let sessionMgr: SessionManager
 let budget: BudgetManager
+let recaps: Recaps
 
 let dashboard: BrowserWindow | null = null
 let overlay: BrowserWindow | null = null
@@ -290,7 +292,7 @@ function showDashboard(): void {
 }
 
 function makeDashboard(): BrowserWindow {
-  const w = createDashboard(s().overlay.theme)
+  const w = createDashboard(s().overlay.theme, !process.argv.includes('--background'))
   w.on('closed', () => systemAudio.stopAll())
   w.webContents.on('render-process-gone', () => systemAudio.stopAll())
   w.webContents.on('did-start-loading', () => systemAudio.stopAll())
@@ -340,12 +342,14 @@ function afterStart(id: string, mode: 'practice' | 'live' | 'meeting'): string {
 }
 
 function startSession(mode: 'practice' | 'live' | 'meeting'): string {
+  recaps.cancel()
   return afterStart(sessionMgr.start({ mode }), mode)
 }
 
 function resumeSession(): string | null {
   const r = db.lastResumable()
   if (!r) return null
+  recaps.cancel()
   return afterStart(sessionMgr.continuePrevious(db.sessionSegments(r.id), r.mode), r.mode)
 }
 
@@ -521,7 +525,7 @@ async function submitRegion(pngBase64: string, task: ScreenTask, withCode: boole
 
 function outgoingPreview(): OutgoingPreview {
   const st = s()
-  const roles: ModelRole[] = ['quick_answer', 'deep_answer', 'vision']
+  const roles: ModelRole[] = ['quick_answer', 'deep_answer', 'vision', 'post_session_summary']
   const seen = new Map<string, OutgoingPreview['recipients'][number]>()
   for (const r of roles) {
     const t = registry.resolve(r, st)
@@ -533,13 +537,14 @@ function outgoingPreview(): OutgoingPreview {
       t('Аудио не покидает компьютер — распознаётся локально (whisper.cpp)'),
       t('Провайдеру ответов уходит: текст текущего вопроса, последние минуты транскрипта, подходящие фрагменты CV/JD и заметки профиля'),
       t('Снимки экрана — только после вашего выделения и подтверждения'),
+      t('Весь транскрипт сессии — только когда вы сами нажмёте «Подвести итоги»'),
       st.history && st.consent.history ? t('История сохраняется только на этом компьютере (SQLite)') : t('История не сохраняется')
     ]
   }
 }
 
-function trayImage(icon: Electron.NativeImage): Electron.NativeImage {
-  if (process.platform !== 'darwin') return icon.resize({ width: 16, height: 16 })
+function trayImage(file: string): Electron.NativeImage {
+  if (process.platform !== 'darwin') return nativeImage.createFromPath(file)
   const img = nativeImage.createEmpty()
   img.addRepresentation({ scaleFactor: 1, buffer: trayTemplateIcon(18) })
   img.addRepresentation({ scaleFactor: 2, buffer: trayTemplateIcon(36) })
@@ -813,8 +818,20 @@ function registerIpc(): void {
 
   handle('km:history:list', (q?: string) => db.listSessions(q))
   handle('km:history:get', (id: string) => db.sessionDetail(id))
-  handle('km:history:remove', (id: string) => db.deleteSession(id))
-  handle('km:history:removeAll', () => db.deleteAllHistory())
+  handle('km:history:remove', (id: string) => {
+    recaps.cancel(id)
+    db.deleteSession(id)
+    if (sessionMgr.snap.endedSessionId === id) sessionMgr.snap.endedSessionId = null
+    emit()
+  })
+  handle('km:history:removeAll', () => {
+    recaps.cancel()
+    db.deleteAllHistory()
+    sessionMgr.snap.endedSessionId = null
+    emit()
+  })
+  handle('km:recap:status', (id: string) => recaps.status(id))
+  handle('km:recap:generate', (id: string) => recaps.generate(id))
   handle('km:history:export', async (id: string, fmt: 'md' | 'json') => {
     const content = exportSession(db.sessionDetail(id), fmt)
     const r = await dialog.showSaveDialog(dashboard!, {
@@ -942,6 +959,16 @@ app.whenReady().then(() => {
       updateLlmStatus()
     }
   })
+  recaps = new Recaps({
+    settings: s,
+    db,
+    resolve: () => registry.resolve('post_session_summary', s()) ?? registry.resolve('deep_answer', s()) ?? registry.resolve('quick_answer', s()),
+    budget,
+    sessionActive: () => sessionMgr.active,
+    newId: () => randomUUID(),
+    now: Date.now,
+    log
+  })
   const sileroModel = app.isPackaged ? join(process.resourcesPath, 'silero_vad.onnx') : join(app.getAppPath(), 'resources', 'silero_vad.onnx')
   const silero = new SileroGate(sileroModel, log)
   asr = new AsrManager(
@@ -986,8 +1013,9 @@ app.whenReady().then(() => {
   applyProtection()
   if (interrupted) sessionMgr.snap.notice = t('Прошлая сессия завершилась аварийно — её транскрипт сохранён в «Истории».')
 
-  const icon = nativeImage.createFromBuffer(appIcon(64))
-  tray = new Tray(trayImage(icon))
+  const pictures = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources')
+  const icon = nativeImage.createFromPath(join(pictures, 'icon.png')).resize({ width: 64, height: 64 })
+  tray = new Tray(trayImage(join(pictures, 'tray.png')))
   tray.on('click', showDashboard)
   refreshTray()
   dashboard = makeDashboard()

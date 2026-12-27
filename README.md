@@ -36,6 +36,8 @@ The conversation and the answers in the pictures are examples.
 
 ## What is new here
 
+- Preparation before the start (profile, position, CV, topic) and a guided tour with arrows on the first launch.
+- Interview review: the questions, your answers, weak spots and what to work on. You start it with a button in History; a cloud model then receives the full session transcript.
 - Polish: speech recognition, question detection and answers.
 - A Web Penetration Testing interview profile, with security terms given to the recogniser as hints.
 - A new design for the main window, the setup, the answer window and the screen area picker, in a dark and a light theme.

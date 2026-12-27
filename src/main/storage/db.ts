@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
-import type { AnswerEvent, KnowledgeDoc, Profile, QuestionEvent, ResumableSession, SessionSummary, Source, TranscriptSegment } from '@shared/types'
+import type { AnswerEvent, KnowledgeDoc, Profile, QuestionEvent, Recap, ResumableSession, SessionSummary, Source, TranscriptSegment } from '@shared/types'
 import type { Chunk } from '../context/retrieval'
 
 const MIGRATIONS: string[] = [
@@ -25,7 +25,8 @@ const MIGRATIONS: string[] = [
    CREATE TABLE usage_events(id TEXT PRIMARY KEY, session_id TEXT, provider TEXT, model TEXT, at INTEGER,
      input_tokens INTEGER, output_tokens INTEGER, cost_usd REAL);
    CREATE INDEX ix_usage_at ON usage_events(at);
-   CREATE TABLE app_diagnostics(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, data TEXT);`
+   CREATE TABLE app_diagnostics(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, data TEXT);`,
+  `CREATE TABLE recaps(session_id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL);`
 ]
 
 type Row = Record<string, unknown>
@@ -164,13 +165,22 @@ export class Db {
     }))
   }
 
-  sessionDetail(id: string): { session: Row | undefined; segments: Row[]; questions: Row[]; answers: Row[] } {
+  sessionDetail(id: string): { session: Row | undefined; segments: Row[]; questions: Row[]; answers: Row[]; recap: Recap | null } {
+    const recap = this.sql.prepare('SELECT data FROM recaps WHERE session_id=?').get(id) as { data: string } | undefined
     return {
+      recap: recap ? (JSON.parse(recap.data) as Recap) : null,
       session: this.sql.prepare('SELECT * FROM sessions WHERE id=?').get(id) as Row | undefined,
       segments: this.sql.prepare('SELECT * FROM transcript_segments WHERE session_id=? ORDER BY start_ms').all(id) as Row[],
       questions: this.sql.prepare('SELECT * FROM questions WHERE session_id=? ORDER BY created_at, revision').all(id) as Row[],
       answers: this.sql.prepare("SELECT * FROM answers WHERE session_id=? AND status IN ('done','error','cancelled') ORDER BY created_at").all(id) as Row[]
     }
+  }
+
+  /** The session may have been deleted while the model was working. */
+  saveRecap(sessionId: string, r: Recap): void {
+    this.sql
+      .prepare('INSERT OR REPLACE INTO recaps(session_id, data, created_at) SELECT id, ?, ? FROM sessions WHERE id=?')
+      .run(JSON.stringify(r), r.createdAt, sessionId)
   }
 
   /** The most recent finished session that has any transcript — the one "Continue previous session" picks up. */
@@ -208,7 +218,7 @@ export class Db {
 
   deleteSession(id: string): void {
     this.tx(() => {
-      for (const t of ['transcript_segments', 'questions', 'answers', 'usage_events']) {
+      for (const t of ['transcript_segments', 'questions', 'answers', 'usage_events', 'recaps']) {
         this.sql.prepare(`DELETE FROM ${t} WHERE session_id=?`).run(id)
       }
       this.sql.prepare('DELETE FROM sessions WHERE id=?').run(id)
@@ -218,7 +228,7 @@ export class Db {
 
   deleteAllHistory(): void {
     this.tx(() => {
-      for (const t of ['transcript_segments', 'questions', 'answers', 'usage_events', 'sessions', 'app_diagnostics']) {
+      for (const t of ['transcript_segments', 'questions', 'answers', 'usage_events', 'recaps', 'sessions', 'app_diagnostics']) {
         this.sql.exec(`DELETE FROM ${t}`)
       }
     })

@@ -140,13 +140,13 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'не завантажилася бібліотека whisper.cpp — перевстановіть рушій у Терміналі: brew reinstall whisper-cpp',
     'whisper.cpp 的库加载失败 — 请在“终端”中重新安装引擎：brew reinstall whisper-cpp'
   ],
-  'Быстрый': ['Fast', 'Швидкий', '快速'],
+  Быстрый: ['Fast', 'Швидкий', '快速'],
   '≈150 МБ': ['≈150 MB', '≈150 МБ', '≈150 MB'],
   'Самая лёгкая модель.': ['The lightest model.', 'Найлегша модель.', '最轻量的模型。'],
-  'Точнее': ['More accurate', 'Точніше', '更准确'],
+  Точнее: ['More accurate', 'Точніше', '更准确'],
   '≈490 МБ': ['≈490 MB', '≈490 МБ', '≈490 MB'],
   'Медленнее, но лучше на акцентах.': ['Slower, but better with accents.', 'Повільніше, але краще з акцентами.', '较慢，但对口音识别更好。'],
-  'Максимум': ['Maximum', 'Максимум', '最高'],
+  Максимум: ['Maximum', 'Максимум', '最高'],
   '≈580 МБ': ['≈580 MB', '≈580 МБ', '≈580 MB'],
   'Large v3 Turbo — лучшая точность. Первый запуск прогревается.': [
     'Large v3 Turbo — the best accuracy. The first start warms up.',
@@ -164,11 +164,12 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'немає доступу «Запис екрана й системного звуку». Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека та перезапустіть застосунок',
     '没有“录屏与系统录音”权限。请在“系统设置 → 隐私与安全性”中打开 Serotonin，然后重新启动应用'
   ],
-  'macOS не отдаёт системный звук. Включите Serotonin в Системных настройках → Конфиденциальность и безопасность → «Запись экрана и системного звука» и перезапустите приложение': [
-    'macOS does not provide the system audio. Turn Serotonin on in System Settings → Privacy & Security → “Screen & System Audio Recording” and restart the app',
-    'macOS не віддає системний звук. Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека → «Запис екрана й системного звуку» та перезапустіть застосунок',
-    'macOS 未提供系统声音。请在“系统设置 → 隐私与安全性 → 录屏与系统录音”中打开 Serotonin，然后重新启动应用'
-  ],
+  'macOS не отдаёт системный звук. Включите Serotonin в Системных настройках → Конфиденциальность и безопасность → «Запись экрана и системного звука» и перезапустите приложение':
+    [
+      'macOS does not provide the system audio. Turn Serotonin on in System Settings → Privacy & Security → “Screen & System Audio Recording” and restart the app',
+      'macOS не віддає системний звук. Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека → «Запис екрана й системного звуку» та перезапустіть застосунок',
+      'macOS 未提供系统声音。请在“系统设置 → 隐私与安全性 → 录屏与系统录音”中打开 Serotonin，然后重新启动应用'
+    ],
   'нет доступа к микрофону. Включите Serotonin в Системных настройках → Конфиденциальность и безопасность → «Микрофон»': [
     'no microphone access. Turn Serotonin on in System Settings → Privacy & Security → Microphone',
     'немає доступу до мікрофона. Увімкніть Serotonin у Системних налаштуваннях → Приватність і безпека → «Мікрофон»',
@@ -212,11 +213,12 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'Ключі шифруються системою macOS під вашим обліковим записом',
     '密钥由 macOS 使用您的用户帐户加密'
   ],
-  'Системный флаг NSWindowSharingNone доступен. Результат зависит от способа захвата — проверьте у получателя: начните демонстрацию экрана и попросите собеседника сказать, видно ли окно подсказок.': [
-    'The NSWindowSharingNone system flag is available. The result depends on the capture method — check on the receiving side: start screen sharing and ask the other person whether the hint window is visible.',
-    'Системний прапорець NSWindowSharingNone доступний. Результат залежить від способу захоплення — перевірте в отримувача: почніть демонстрацію екрана й попросіть співрозмовника сказати, чи видно вікно підказок.',
-    '系统标志 NSWindowSharingNone 可用。结果取决于捕获方式 — 请在接收方检查：开始屏幕共享，并让对方说明是否能看到提示窗口。'
-  ],
+  'Системный флаг NSWindowSharingNone доступен. Результат зависит от способа захвата — проверьте у получателя: начните демонстрацию экрана и попросите собеседника сказать, видно ли окно подсказок.':
+    [
+      'The NSWindowSharingNone system flag is available. The result depends on the capture method — check on the receiving side: start screen sharing and ask the other person whether the hint window is visible.',
+      'Системний прапорець NSWindowSharingNone доступний. Результат залежить від способу захоплення — перевірте в отримувача: почніть демонстрацію екрана й попросіть співрозмовника сказати, чи видно вікно підказок.',
+      '系统标志 NSWindowSharingNone 可用。结果取决于捕获方式 — 请在接收方检查：开始屏幕共享，并让对方说明是否能看到提示窗口。'
+    ],
   'Системное шифрование (Связка ключей) недоступно — ключ не сохранён': [
     'System encryption (Keychain) is unavailable — the key was not saved',
     'Системне шифрування (В’язка ключів) недоступне — ключ не збережено',
@@ -238,11 +240,12 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'На macOS ми не перевірили жодного способу захоплення — перевірте самі за кроками вище.',
     '在 macOS 上我们尚未验证任何捕获方式 — 请按上述步骤自行检查。'
   ],
-  'Тот же системный флаг. Если на звонке попросят показать экран, окна Serotonin могут не попасть в поток — но вы их видите. Не гарантия: зависит от программы захвата.': [
-    'The same system flag. If you are asked to share your screen on a call, Serotonin windows may stay out of the stream — but you still see them. Not a guarantee: it depends on the capture program.',
-    'Той самий системний прапорець. Якщо під час дзвінка попросять показати екран, вікна Serotonin можуть не потрапити в потік — але ви їх бачите. Не гарантія: залежить від програми захоплення.',
-    '同一个系统标志。如果通话中被要求共享屏幕，Serotonin 的窗口可能不会出现在画面中 — 但您自己能看到。这不是保证：取决于捕获程序。'
-  ],
+  'Тот же системный флаг. Если на звонке попросят показать экран, окна Serotonin могут не попасть в поток — но вы их видите. Не гарантия: зависит от программы захвата.':
+    [
+      'The same system flag. If you are asked to share your screen on a call, Serotonin windows may stay out of the stream — but you still see them. Not a guarantee: it depends on the capture program.',
+      'Той самий системний прапорець. Якщо під час дзвінка попросять показати екран, вікна Serotonin можуть не потрапити в потік — але ви їх бачите. Не гарантія: залежить від програми захоплення.',
+      '同一个系统标志。如果通话中被要求共享屏幕，Serotonin 的窗口可能不会出现在画面中 — 但您自己能看到。这不是保证：取决于捕获程序。'
+    ],
   '. Ключи — в отдельном файле, зашифрованном macOS (Связка ключей). Сырое аудио не сохраняется.': [
     '. Keys are in a separate file encrypted by macOS (Keychain). Raw audio is never saved.',
     '. Ключі — в окремому файлі, зашифрованому macOS (В’язка ключів). Сире аудіо не зберігається.',
@@ -1136,7 +1139,7 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
   'Быстрый ответ (Say it, тезисы)': ['Quick answer (Say it, talking points)', 'Швидка відповідь (Say it, тези)', '快速回答（Say it、要点）'],
   'Снимки экрана (vision)': ['Screenshots (vision)', 'Знімки екрана (vision)', '屏幕截图（视觉）'],
   Классификация: ['Classification', 'Класифікація', '分类'],
-  'Итог встречи': ['Meeting summary', 'Підсумок зустрічі', '会议总结'],
+  'Итоги собеседования': ['Interview review', 'Підсумки співбесіди', '面试总结'],
   'нужен ключ': ['key required', 'потрібен ключ', '需要密钥'],
   'без ключа': ['no key', 'без ключа', '无需密钥'],
   Название: ['Name', 'Назва', '名称'],
@@ -1450,11 +1453,12 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'вибраний пристрій відтворення недоступний',
     '所选播放设备不可用'
   ],
-  'Собеседника не слышно: выбранное устройство воспроизведения недоступно. Подключите его, и звук вернётся сам; другое устройство из «Настройки → Речь и звук» включится со следующей сессии.': [
-    'The other person cannot be heard: the selected playback device is unavailable. Connect it and the sound comes back by itself; another device from «Settings → Speech & audio» takes effect with the next session.',
-    'Співрозмовника не чути: вибраний пристрій відтворення недоступний. Під’єднайте його, і звук повернеться сам; інший пристрій із «Налаштування → Мова й звук» увімкнеться з наступної сесії.',
-    '听不到对方的声音：所选播放设备不可用。重新连接后声音会自动恢复；在“设置 → 语音与音频”中选择的其他设备将从下一次会话开始生效。'
-  ],
+  'Собеседника не слышно: выбранное устройство воспроизведения недоступно. Подключите его, и звук вернётся сам; другое устройство из «Настройки → Речь и звук» включится со следующей сессии.':
+    [
+      'The other person cannot be heard: the selected playback device is unavailable. Connect it and the sound comes back by itself; another device from «Settings → Speech & audio» takes effect with the next session.',
+      'Співрозмовника не чути: вибраний пристрій відтворення недоступний. Під’єднайте його, і звук повернеться сам; інший пристрій із «Налаштування → Мова й звук» увімкнеться з наступної сесії.',
+      '听不到对方的声音：所选播放设备不可用。重新连接后声音会自动恢复；在“设置 → 语音与音频”中选择的其他设备将从下一次会话开始生效。'
+    ],
   'помощник loopback.exe не найден': ['the helper loopback.exe was not found', 'помічник loopback.exe не знайдено', '未找到辅助程序 loopback.exe'],
   'помощник loopback.exe не запускается или завершился с ошибкой': [
     'the helper loopback.exe does not start or has failed',
@@ -1467,11 +1471,12 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     'чути весь звук Windows, бо {why}',
     '正在收听 Windows 的全部声音，因为{why}'
   ],
-  'Захватывается ВЕСЬ звук Windows, а не только выбранное устройство, потому что {why}. Вместе с собеседником слышно всё остальное, что играет на компьютере.': [
-    'ALL Windows audio is being captured, not just the selected device, because {why}. Everything else playing on this computer is heard along with the other person.',
-    'Захоплюється ВЕСЬ звук Windows, а не лише вибраний пристрій, бо {why}. Разом зі співрозмовником чути все інше, що грає на комп’ютері.',
-    '正在捕获 Windows 的全部声音，而不只是所选设备，因为{why}。除对方外，电脑上播放的其他声音也会被收进来。'
-  ],
+  'Захватывается ВЕСЬ звук Windows, а не только выбранное устройство, потому что {why}. Вместе с собеседником слышно всё остальное, что играет на компьютере.':
+    [
+      'ALL Windows audio is being captured, not just the selected device, because {why}. Everything else playing on this computer is heard along with the other person.',
+      'Захоплюється ВЕСЬ звук Windows, а не лише вибраний пристрій, бо {why}. Разом зі співрозмовником чути все інше, що грає на комп’ютері.',
+      '正在捕获 Windows 的全部声音，而不只是所选设备，因为{why}。除对方外，电脑上播放的其他声音也会被收进来。'
+    ],
   // renderer/lib
   'выключен в настройках': ['off in settings', 'вимкнено в налаштуваннях', '已在设置中关闭'],
   пауза: ['paused', 'пауза', '已暂停'],
@@ -1515,6 +1520,167 @@ export const DICT: Record<string, [en: string, uk: string, zh: string]> = {
     '代码会在点击“详细”或使用“含代码”模式截屏后出现。'
   ],
   'Пока пусто': ['Empty for now', 'Поки порожньо', '暂时为空'],
+  // recap of a finished session
+  Итоги: ['Review', 'Підсумки', '总结'],
+  'Что получилось': ['What went well', 'Що вийшло', '做得好的地方'],
+  'Слабые места': ['Weak spots', 'Слабкі місця', '薄弱之处'],
+  'Что подтянуть': ['What to work on', 'Що підтягнути', '需要加强的内容'],
+  'Разбор ответов': ['Answer by answer', 'Розбір відповідей', '逐题分析'],
+  'Вы ответили': ['You answered', 'Ви відповіли', '您的回答'],
+  'Чего не хватило': ['What was missing', 'Чого бракувало', '欠缺之处'],
+  'Можно сказать так': ['You could say', 'Можна сказати так', '可以这样说'],
+  Хорошо: ['Good', 'Добре', '良好'],
+  Неполно: ['Incomplete', 'Неповно', '不完整'],
+  Слабо: ['Weak', 'Слабко', '较弱'],
+  'Без ответа': ['Not answered', 'Без відповіді', '未回答'],
+  'Ответ не записан': ['Answer not recorded', 'Відповідь не записано', '回答未录制'],
+  'Микрофон не записывался, поэтому ваши ответы не оценены. Ниже вопросы и варианты ответов.': [
+    'The microphone was not recorded, so your answers are not rated. Below are the questions and possible answers.',
+    'Мікрофон не записувався, тому ваші відповіді не оцінено. Нижче запитання та варіанти відповідей.',
+    '麦克风未录制，因此未评价您的回答。下面是问题和参考回答。'
+  ],
+  'Оценки ставит модель {model}, она может ошибаться. Важное перепроверьте.': [
+    'The ratings come from the model {model}, and it can be wrong. Double-check what matters.',
+    'Оцінки ставить модель {model}, вона може помилятися. Важливе перевірте.',
+    '评价由模型 {model} 给出，可能有误。重要内容请自行核实。'
+  ],
+  'Подвести итоги': ['Review the interview', 'Підбити підсумки', '生成总结'],
+  'Подвести заново': ['Review again', 'Підбити заново', '重新生成'],
+  'К итогам': ['Go to the review', 'До підсумків', '查看总结'],
+  'Собираю выводы…': ['Drawing conclusions…', 'Збираю висновки…', '正在归纳结论…'],
+  'Разбираю разговор…': ['Going through the conversation…', 'Розбираю розмову…', '正在分析对话…'],
+  'Разбираю разговор: часть {n} из {total}…': [
+    'Going through the conversation: part {n} of {total}…',
+    'Розбираю розмову: частина {n} з {total}…',
+    '正在分析对话：第 {n} 部分，共 {total} 部分…'
+  ],
+  'Модель разберёт разговор: какие были вопросы, что вы ответили, где слабые места и что подтянуть.': [
+    'The model goes through the conversation: the questions, your answers, the weak spots and what to work on.',
+    'Модель розбере розмову: які були запитання, що ви відповіли, де слабкі місця і що підтягнути.',
+    '模型会分析整个对话：有哪些问题、您如何回答、哪里薄弱以及需要加强什么。'
+  ],
+  'Всё останется на этом компьютере: {model}.': [
+    'Everything stays on this computer: {model}.',
+    'Усе залишиться на цьому комп’ютері: {model}.',
+    '所有内容都留在这台电脑上：{model}。'
+  ],
+  'Весь транскрипт этой сессии уйдёт в облако: {label}, {model}.': [
+    'The full transcript of this session goes to the cloud: {label}, {model}.',
+    'Увесь транскрипт цієї сесії піде в хмару: {label}, {model}.',
+    '本次会话的完整转录将发送到云端：{label}，{model}。'
+  ],
+  'Подсказки во время разговора': ['Hints during the conversation', 'Підказки під час розмови', '对话中的提示'],
+  'Сессия завершена. Можно разобрать вопросы и ответы.': [
+    'The session is over. You can review the questions and answers.',
+    'Сесію завершено. Можна розібрати запитання та відповіді.',
+    '会话已结束。可以回顾问题和回答。'
+  ],
+  '— как «Подробный ответ» —': ['— same as “Detailed answer” —', '— як «Детальна відповідь» —', '— 与“详细回答”相同 —'],
+  'Весь транскрипт сессии — только когда вы сами нажмёте «Подвести итоги»': [
+    'The full session transcript — only when you press “Review the interview” yourself',
+    'Увесь транскрипт сесії — лише коли ви самі натиснете «Підбити підсумки»',
+    '完整的会话转录 — 仅在您自己点击“生成总结”时发送'
+  ],
+  'Подготовка итогов остановлена': ['The review was stopped', 'Підготовку підсумків зупинено', '总结已停止'],
+  'Сначала завершите текущую сессию': ['End the current session first', 'Спочатку завершіть поточну сесію', '请先结束当前会话'],
+  'В этой сессии нет транскрипта, разбирать нечего': [
+    'This session has no transcript, there is nothing to review',
+    'У цій сесії немає транскрипту, розбирати нічого',
+    '本次会话没有转录，无法分析'
+  ],
+  'В разговоре не нашлось вопросов к вам': [
+    'No questions to you were found in the conversation',
+    'У розмові не знайшлося запитань до вас',
+    '对话中没有找到向您提出的问题'
+  ],
+  'Модель ответила не в том формате. Попробуйте ещё раз или выберите другую модель.': [
+    'The model replied in the wrong format. Try again or choose another model.',
+    'Модель відповіла не в тому форматі. Спробуйте ще раз або виберіть іншу модель.',
+    '模型返回的格式不正确。请重试或选择其他模型。'
+  ],
+  // preparation and the guided tour
+  'Подготовка к разговору': ['Prepare for the conversation', 'Підготовка до розмови', '对话准备'],
+  'Компания и вакансия': ['Company and position', 'Компанія та вакансія', '公司和职位'],
+  'О чём будет разговор и что учесть': ['What the conversation is about and what to keep in mind', 'Про що буде розмова і що врахувати', '对话主题和注意事项'],
+  'Например: второй этап, спросят про OWASP и отчёты. Мой опыт: три года веб-разработки.': [
+    'For example: second round, they will ask about OWASP and reports. My experience: three years of web development.',
+    'Наприклад: другий етап, питатимуть про OWASP і звіти. Мій досвід: три роки веброзробки.',
+    '例如：第二轮，会问到 OWASP 和报告。我的经验：三年 Web 开发。'
+  ],
+  'В подсказки попадут первые {max} знаков, сейчас {n}. Длинный текст лучше добавить документом.': [
+    'Hints use the first {max} characters, there are {n} now. A long text is better added as a document.',
+    'До підказок потраплять перші {max} знаків, зараз {n}. Довгий текст краще додати документом.',
+    '提示只使用前 {max} 个字符，当前为 {n} 个。较长的文本建议作为文档添加。'
+  ],
+  'Как пользоваться': ['How to use it', 'Як користуватися', '使用指南'],
+  Понятно: ['Got it', 'Зрозуміло', '明白了'],
+  '{n} из {total}': ['{n} of {total}', '{n} з {total}', '{n} / {total}'],
+  'Как работает Serotonin': ['How Serotonin works', 'Як працює Serotonin', 'Serotonin 如何工作'],
+  'Он слушает разговор, замечает вопрос к вам и показывает короткий ответ в окне поверх других программ. Покажу, где что находится.': [
+    'It listens to the conversation, notices a question to you and shows a short answer in a window above other programs. Here is where everything is.',
+    'Він слухає розмову, помічає запитання до вас і показує коротку відповідь у вікні поверх інших програм. Покажу, де що розташовано.',
+    '它会聆听对话，识别向您提出的问题，并在其他程序上方的窗口中显示简短回答。下面介绍各项功能的位置。'
+  ],
+  'Сначала подготовка': ['Prepare first', 'Спочатку підготовка', '先做准备'],
+  'Впишите компанию и вакансию, выберите тип интервью, прикрепите резюме и описание вакансии. Чем больше фактов, тем точнее подсказки. На каждую вакансию удобно завести свой профиль.':
+    [
+      'Enter the company and position, choose the interview type, attach your CV and the job description. The more facts, the more precise the hints. It is handy to keep a separate profile for each position.',
+      'Впишіть компанію та вакансію, виберіть тип інтерв’ю, прикріпіть резюме й опис вакансії. Що більше фактів, то точніші підказки. Для кожної вакансії зручно завести свій профіль.',
+      '填写公司和职位，选择面试类型，附上简历和职位描述。信息越多，提示越准确。建议为每个职位单独建立档案。'
+    ],
+  'Выберите режим': ['Choose a mode', 'Виберіть режим', '选择模式'],
+  'Тренировка отвечает и на ваш голос, с неё удобно начать. В интервью подсказки идут только на речь собеседника. Встреча просто записывает транскрипт.': [
+    'Practice also answers your own voice, so it is a good start. In an interview only the other person’s speech gets hints. A meeting just records the transcript.',
+    'Тренування відповідає і на ваш голос, з нього зручно почати. В інтерв’ю підказки йдуть лише на мову співрозмовника. Зустріч просто записує транскрипт.',
+    '练习模式也会回答您自己的声音，适合入门。面试模式只针对对方的讲话给出提示。会议模式仅记录转录。'
+  ],
+  'Проверьте перед звонком': ['Check before the call', 'Перевірте перед дзвінком', '通话前检查'],
+  'Здесь видно, работают ли микрофон, звук собеседника, распознавание и модель ответов. Зелёная точка: всё в порядке. Микрофон и звук включаются вместе с сессией.':
+    [
+      'Here you see whether the microphone, the other person’s audio, speech recognition and the answer model work. A green dot means all is well. The microphone and audio turn on together with the session.',
+      'Тут видно, чи працюють мікрофон, звук співрозмовника, розпізнавання та модель відповідей. Зелена точка: усе гаразд. Мікрофон і звук вмикаються разом із сесією.',
+      '这里显示麦克风、对方声音、语音识别和回答模型是否正常。绿点表示一切正常。麦克风和声音会随会话一起开启。'
+    ],
+  'Начните сессию': ['Start the session', 'Почніть сесію', '开始会话'],
+  'После нажатия приложение начнёт слушать. Предупредите собеседника о записи и помощи ИИ.': [
+    'After the click the app starts to listen. Tell the other person about the recording and the AI assistance.',
+    'Після натискання застосунок почне слухати. Попередьте співрозмовника про запис і допомогу ШІ.',
+    '点击后应用开始聆听。请告知对方正在录音并使用 AI 辅助。'
+  ],
+  'Управляйте с клавиатуры': ['Use the keyboard', 'Керуйте з клавіатури', '使用键盘操作'],
+  'Ответ на вопрос появляется сам. Если вопрос не замечен, нажмите {answer}. Окно с подсказками прячет и возвращает {toggle}, снимок экрана делает {snap}.': [
+    'The answer appears by itself. If a question was missed, press {answer}. {toggle} hides and shows the hint window, {snap} takes a screenshot.',
+    'Відповідь на запитання з’являється сама. Якщо запитання не помічено, натисніть {answer}. Вікно з підказками ховає й повертає {toggle}, знімок екрана робить {snap}.',
+    '回答会自动出现。如果问题未被识别，请按 {answer}。{toggle} 隐藏或显示提示窗口，{snap} 截取屏幕。'
+  ],
+  'Автоответ выключен: когда прозвучит вопрос, нажмите {answer}. Окно с подсказками прячет и возвращает {toggle}, снимок экрана делает {snap}.': [
+    'Auto-answer is off: when you hear a question, press {answer}. {toggle} hides and shows the hint window, {snap} takes a screenshot.',
+    'Автовідповідь вимкнено: коли пролунає запитання, натисніть {answer}. Вікно з підказками ховає й повертає {toggle}, знімок екрана робить {snap}.',
+    '自动回答已关闭：听到问题时请按 {answer}。{toggle} 隐藏或显示提示窗口，{snap} 截取屏幕。'
+  ],
+  'Так выглядит сессия': ['This is a session', 'Так виглядає сесія', '会话界面'],
+  'Слева появляется речь обоих, справа вопрос и ответ. Вопрос можно и напечатать, если распознавание ошиблось.': [
+    'The speech of both sides appears on the left, the question and the answer on the right. You can also type a question if recognition got it wrong.',
+    'Ліворуч з’являється мова обох, праворуч запитання та відповідь. Запитання можна й надрукувати, якщо розпізнавання помилилося.',
+    '左侧显示双方的讲话，右侧显示问题和回答。如果识别有误，也可以手动输入问题。'
+  ],
+  'После разговора': ['After the conversation', 'Після розмови', '对话之后'],
+  'В истории лежат прошлые сессии. Откройте любую и нажмите «Подвести итоги»: увидите свои ответы, слабые места и что подтянуть.': [
+    'History keeps past sessions. Open any of them and press “Review the interview” to see your answers, weak spots and what to work on.',
+    'В історії лежать минулі сесії. Відкрийте будь-яку й натисніть «Підбити підсумки»: побачите свої відповіді, слабкі місця і що підтягнути.',
+    '历史记录中保存着以往的会话。打开任意一个并点击“生成总结”，即可查看您的回答、薄弱之处以及需要加强的内容。'
+  ],
+  'Здесь модели и ключи, распознавание и звук, приватность и горячие клавиши.': [
+    'Models and keys, recognition and audio, privacy and shortcuts are here.',
+    'Тут моделі та ключі, розпізнавання і звук, приватність і гарячі клавіші.',
+    '这里可以设置模型和密钥、识别和声音、隐私以及快捷键。'
+  ],
+  'Гайд всегда под рукой': ['The guide is always at hand', 'Гайд завжди під рукою', '随时查看指南'],
+  'Его можно открыть снова этой кнопкой. Для начала попробуйте тренировку: задайте вопрос вслух и посмотрите, как придёт ответ.': [
+    'This button opens it again. To begin, try a practice session: ask a question aloud and watch the answer arrive.',
+    'Його можна відкрити знову цією кнопкою. Для початку спробуйте тренування: поставте запитання вголос і подивіться, як прийде відповідь.',
+    '点击此按钮可再次打开。建议先试试练习模式：大声提出一个问题，看看回答如何出现。'
+  ],
   // renderer/picker
   'Выделите область мышью. Esc — отмена.': [
     'Drag to select an area. Esc to cancel.',

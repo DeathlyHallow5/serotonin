@@ -8,6 +8,7 @@ import { Markdown, MarkdownInline } from '../lib/md'
 import type { Ctx } from './App'
 import { pretty } from '../lib/keys'
 import { voiceState } from './Home'
+import { SessionPrep } from './SessionPrep'
 import { Voices } from './Voices'
 
 function Prov({ a }: { a?: AnswerEvent }) {
@@ -47,7 +48,7 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
   )
 
   return (
-    <div className="page live">
+    <div className={`page live ${snap.sessionId ? '' : 'idle'}`}>
       <div className="live-bar row wrap">
         {snap.sessionId ? (
           <>
@@ -101,7 +102,9 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
         </div>
       )}
 
-      <div className="live-grid">
+      {!snap.sessionId && <SessionPrep ctx={ctx} />}
+
+      <div className="live-grid" data-tour="live-grid">
         <section className="card col transcript">
           <div className="row between">
             <h2>{t('Транскрипт')}</h2>
@@ -161,6 +164,14 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
             <div className="banner warn small">{t('Звук собеседника: {label}', { label: snap.status.system.label })}</div>
           )}
           {snap.notice && <div className="banner small">{snap.notice}</div>}
+          {!snap.sessionId && snap.endedSessionId && (
+            <div className="banner row between">
+              <span>{t('Сессия завершена. Можно разобрать вопросы и ответы.')}</span>
+              <button className="btn primary sm" onClick={() => ctx.go('history', snap.endedSessionId!)}>
+                {t('К итогам')}
+              </button>
+            </div>
+          )}
           {snap.candidates.map((c) => (
             <div key={c.questionId} className="banner warn row between">
               <span>

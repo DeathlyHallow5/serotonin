@@ -5,6 +5,7 @@ import { useAsync } from '../lib/hooks'
 import { locale, t } from '@shared/i18n'
 import { pretty } from '../lib/keys'
 import type { Ctx } from './App'
+import { SessionPrep } from './SessionPrep'
 import { fmtDate, Status } from './ui'
 import { Voices } from './Voices'
 
@@ -49,7 +50,6 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
   const [mode, setMode] = useState<SessionStartOptions['mode']>('practice')
   const [preview] = useAsync(() => api.preview(), [ctx.settings.roles])
   const [sessions] = useAsync(() => api.history.list(), [snap.sessionId])
-  const [profiles] = useAsync(() => api.profiles.list(), [])
   const st = snap.status
   const s = ctx.settings
   const noModel = !s.roles.quick_answer
@@ -59,6 +59,14 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
   return (
     <div className="page home">
       {snap.notice && !snap.sessionId && <div className="banner warn">{snap.notice}</div>}
+      {!snap.sessionId && snap.endedSessionId && (
+        <div className="banner row between">
+          <span>{t('Сессия завершена. Можно разобрать вопросы и ответы.')}</span>
+          <button className="btn sm" onClick={() => ctx.go('history', snap.endedSessionId!)}>
+            {t('К итогам')}
+          </button>
+        </div>
+      )}
       <section className="stage">
         <Headline text={snap.sessionId ? t('Сессия идёт') : t('Готовы к разговору?')} />
         <div className="wire">
@@ -73,13 +81,13 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
               </button>
             </>
           ) : (
-            <button className="btn primary big" disabled={noAsr && noModel} onClick={() => void api.session.start(mode)}>
+            <button className="btn primary big" data-tour="start" disabled={noAsr && noModel} onClick={() => void api.session.start(mode)}>
               {t('Начать сессию')}
             </button>
           )}
         </div>
         <div className="stage-set">
-          <div className="col" style={{ gap: 6 }}>
+          <div className="col" style={{ gap: 6 }} data-tour="modes">
             <div className="modes">
               {(
                 [
@@ -102,19 +110,6 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
             </div>
           </div>
           <div className="col">
-            <select
-              className="input"
-              value={s.activeProfileId}
-              onChange={(e) => void ctx.patch({ activeProfileId: e.target.value })}
-              disabled={!!snap.sessionId}
-              aria-label={t('Профиль')}
-            >
-              {(profiles ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
             {!snap.sessionId && ctx.init.resumable && (
               <button
                 className="btn"
@@ -149,7 +144,9 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
         )}
       </section>
 
-      <section className="ready">
+      {!snap.sessionId && <SessionPrep ctx={ctx} />}
+
+      <section className="ready" data-tour="ready">
         <Status name={t('Микрофон')} st={st.mic} />
         <Status name={t('Звук собеседника')} st={st.system} />
         <Status name={t('Распознавание')} st={st.asr} />
@@ -183,7 +180,7 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
           </ul>
         </section>
 
-        <section className="col">
+        <section className="col" data-tour="keys">
           <h2>{t('Горячие клавиши')}</h2>
           <div className="keys">
             <span>{t('Показать/скрыть подсказки')}</span>
@@ -212,14 +209,14 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
         {sessions?.length ? (
           <div>
             {sessions.slice(0, 5).map((x) => (
-              <div key={x.id} className="session-line">
+              <button key={x.id} className="session-line" onClick={() => ctx.go('history', x.id)}>
                 <span className="faint" style={{ width: 120 }}>
                   {fmtDate(x.startedAt)}
                 </span>
                 <span className="grow">{x.title}</span>
                 <span className="muted">{t('{questions} вопр.', { questions: x.questions })}</span>
                 {x.status === 'interrupted' && <span className="chip">{t('прервана')}</span>}
-              </div>
+              </button>
             ))}
           </div>
         ) : (

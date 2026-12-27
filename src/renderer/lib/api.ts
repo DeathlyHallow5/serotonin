@@ -12,6 +12,9 @@ import type {
   OutgoingPreview,
   Profile,
   ProviderConfig,
+  Recap,
+  RecapResult,
+  RecapStatus,
   UiLang,
   ProviderPreset,
   ResumableSession,
@@ -142,13 +145,17 @@ export const api = {
   history: {
     list: (q?: string) => call<SessionSummary[]>('km:history:list', q),
     get: (id: string) =>
-      call<{ session: Record<string, unknown>; segments: Record<string, unknown>[]; questions: Record<string, unknown>[]; answers: Record<string, unknown>[] }>(
+      call<{ session: Record<string, unknown>; segments: Record<string, unknown>[]; questions: Record<string, unknown>[]; answers: Record<string, unknown>[]; recap: Recap | null }>(
         'km:history:get',
         id
       ),
     remove: (id: string) => call<void>('km:history:remove', id),
     removeAll: () => call<void>('km:history:removeAll'),
     export: (id: string, fmt: 'md' | 'json') => call<string | null>('km:history:export', id, fmt)
+  },
+  recap: {
+    status: (sessionId: string) => call<RecapStatus>('km:recap:status', sessionId),
+    generate: (sessionId: string) => call<RecapResult>('km:recap:generate', sessionId)
   },
   asr: {
     status: () => call<AsrStatus>('km:asr:status'),

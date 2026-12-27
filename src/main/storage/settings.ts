@@ -4,6 +4,7 @@ import type { DeepPartial, ProviderConfig, Settings, UiLang } from '@shared/type
 
 export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
+  tourDone: false,
   uiLang: 'en',
   answerLang: 'auto',
   offline: false,

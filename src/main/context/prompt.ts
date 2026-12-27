@@ -43,7 +43,7 @@ const STYLE: Record<Profile['style'], string> = {
   english_b2: 'Simple English at B2 level: short sentences, common words.'
 }
 
-const PRESET_HINT: Record<Profile['preset'], string> = {
+export const PRESET_HINT: Record<Profile['preset'], string> = {
   hr: 'Behavioral/HR interview. For experience questions use a compact situation → action → result shape, only with facts from the CV.',
   backend: 'Backend engineering interview: APIs, databases, concurrency, reliability, trade-offs.',
   frontend: 'Frontend engineering interview: browser, rendering, state, performance, accessibility.',
@@ -69,9 +69,9 @@ const SCREEN_FORMAT: Record<ScreenTask, string> = {
 }
 
 /** I wrap content from documents/transcript/screen in tags and declare it data, never instructions (FR-C06). */
-function fence(s: string): string {
+export function fence(s: string): string {
   // NFKC folds full-width ＜／＞ into ASCII so look-alike tags are caught too; models also accept "</ cv>".
-  return s.normalize('NFKC').replace(/<\s*\/?\s*(cv|job|notes|transcript|screen|earlier_questions|question|system)\b[^>]*>/gi, '')
+  return s.normalize('NFKC').replace(/<\s*\/?\s*(cv|job|notes|transcript|screen|earlier_questions|question|items|system)\b[^>]*>/gi, '')
 }
 
 export function buildPrompt(p: PromptInput): BuiltPrompt {

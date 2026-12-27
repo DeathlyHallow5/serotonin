@@ -25,7 +25,7 @@ export function titleBarColors(theme: OverlaySettings['theme']): { color: string
   return theme === 'light' ? { color: '#f1f1f2', symbolColor: '#17171a', height: 40 } : { color: '#0a0a0b', symbolColor: '#f3f2f0', height: 40 }
 }
 
-export function createDashboard(theme: OverlaySettings['theme'] = 'dark'): BrowserWindow {
+export function createDashboard(theme: OverlaySettings['theme'] = 'dark', visible = true): BrowserWindow {
   const win = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -40,7 +40,7 @@ export function createDashboard(theme: OverlaySettings['theme'] = 'dark'): Brows
     webPreferences: { ...webPreferences, backgroundThrottling: false }
   })
   load(win, 'index')
-  win.once('ready-to-show', () => win.show())
+  if (visible) win.once('ready-to-show', () => win.show())
   return win
 }
 

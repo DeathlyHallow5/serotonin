@@ -215,6 +215,8 @@ export interface Consent {
 
 export interface Settings {
   onboarded: boolean
+  /** The guided tour of the main window was finished or skipped. */
+  tourDone: boolean
   uiLang: UiLang
   answerLang: 'auto' | Lang
   offline: boolean
@@ -285,6 +287,8 @@ export interface SessionCost {
 
 export interface AppSnapshot {
   sessionId: string | null
+  /** The session that has just ended, if it is in the history and has something to review. */
+  endedSessionId: string | null
   state: ConvState
   listening: boolean
   activeQuestion: ActiveQuestion | null
@@ -313,6 +317,34 @@ export interface DiagCheck {
 export interface DiagReport {
   at: number
   checks: DiagCheck[]
+}
+
+/** unheard: the microphone was not recorded, so there is no answer to judge. */
+export type RecapVerdict = 'good' | 'partial' | 'weak' | 'missed' | 'unheard'
+export interface RecapItem {
+  at: string
+  question: string
+  answer: string
+  verdict: RecapVerdict
+  missing: string
+  better: string
+}
+export interface Recap {
+  overview: string
+  strengths: string[]
+  weak: string[]
+  study: { topic: string; why: string }[]
+  items: RecapItem[]
+  heard: boolean
+  provider: string
+  model: string
+  createdAt: number
+}
+/** budget: a money limit stopped it, the user can allow the overrun. */
+export type RecapResult = { ok: true; recap: Recap } | { ok: false; message: string; budget: boolean }
+export interface RecapStatus {
+  running: { done: number; total: number } | null
+  target: { label: string; model: string; local: boolean } | null
 }
 
 export interface SessionSummary {

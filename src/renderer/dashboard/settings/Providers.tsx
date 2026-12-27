@@ -11,7 +11,7 @@ const ROLE_LABEL: Record<ModelRole, string> = {
   deep_answer: tk('Подробный ответ'),
   vision: tk('Снимки экрана (vision)'),
   classification: tk('Классификация'),
-  post_session_summary: tk('Итог встречи')
+  post_session_summary: tk('Итоги собеседования')
 }
 
 export function ProviderForm({
@@ -234,7 +234,7 @@ export function RoleRow({ ctx, role, providers }: { ctx: Ctx; role: ModelRole; p
       </div>
       <div className="row">
         <select className="input" style={{ width: 240 }} value={cur?.providerId ?? ''} onChange={(e) => set(e.target.value, '')}>
-          <option value="">{t('— не использовать —')}</option>
+          <option value="">{role === 'post_session_summary' ? t('— как «Подробный ответ» —') : t('— не использовать —')}</option>
           {providers.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
@@ -308,7 +308,7 @@ export function ProvidersTab({ ctx }: { ctx: Ctx }) {
         <section className="card col" style={{ gap: 16 }}>
           <h2>{t('Какая модель за что отвечает')}</h2>
           <div className="small muted">{t('Список моделей берётся из API провайдера. Новую модель можно вписать вручную.')}</div>
-          {(['quick_answer', 'deep_answer', 'vision'] as ModelRole[]).map((r) => (
+          {(['quick_answer', 'deep_answer', 'vision', 'post_session_summary'] as ModelRole[]).map((r) => (
             <RoleRow key={r} ctx={ctx} role={r} providers={providers} />
           ))}
         </section>

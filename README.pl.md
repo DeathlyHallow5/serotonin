@@ -36,6 +36,8 @@ Rozmowa i odpowiedzi na obrazkach są przykładowe. Interfejs nie ma jeszcze pol
 
 ## Co nowego
 
+- Przygotowanie przed startem (profil, stanowisko, CV, temat rozmowy) oraz przewodnik ze strzałkami przy pierwszym uruchomieniu.
+- Podsumowanie rozmowy: pytania, Twoje odpowiedzi, słabe punkty i to, nad czym popracować. Uruchamiasz je przyciskiem w historii; model w chmurze dostaje wtedy cały zapis sesji.
 - Język polski: rozpoznawanie mowy, wykrywanie pytań i odpowiedzi.
 - Profil rozmowy Web Penetration Testing, w którym rozpoznawanie mowy dostaje podpowiedzi z terminami z zakresu bezpieczeństwa.
 - Nowy wygląd głównego okna, konfiguracji, okna z odpowiedzią i wyboru obszaru ekranu, w ciemnym i jasnym motywie.

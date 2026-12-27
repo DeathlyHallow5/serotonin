@@ -80,6 +80,7 @@ const off = (): ComponentStatus => msgStatus('off', tk('выкл.'))
 export function emptySnapshot(): AppSnapshot {
   return {
     sessionId: null,
+    endedSessionId: null,
     state: 'idle',
     listening: false,
     activeQuestion: null,
@@ -166,6 +167,7 @@ export class SessionManager {
     }
     Object.assign(this.snap, {
       sessionId: id,
+      endedSessionId: null,
       state: 'listening',
       listening: true,
       activeQuestion: null,
@@ -203,7 +205,8 @@ export class SessionManager {
     this.cancelPress()
     this.cancelAll()
     if (this.persist) this.d.db.endSession(this.snap.sessionId)
-    Object.assign(this.snap, { sessionId: null, state: 'stopped', listening: false, partial: {}, candidates: [], waiting: [] })
+    const endedSessionId = this.persist && this.finals.length ? this.snap.sessionId : null
+    Object.assign(this.snap, { sessionId: null, endedSessionId, state: 'stopped', listening: false, partial: {}, candidates: [], waiting: [] })
     // Capture statuses come from the renderer only while it captures; after stop nothing else would reset them, so I do it here.
     this.snap.status.mic = off()
     this.snap.status.system = off()
