@@ -125,7 +125,7 @@ describe('import errors', () => {
       all.set(lang, seen)
       expect(seen.size, lang).toBe(reasons.length + 2)
     }
-    expect(new Set([...all.values()].flatMap((s) => [...s])).size).toBe(4 * (reasons.length + 2))
+    expect(new Set([...all.values()].flatMap((s) => [...s])).size).toBe(UI_LANGS.length * (reasons.length + 2))
   })
 
   it('never show what a library said', async () => {

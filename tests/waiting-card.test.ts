@@ -77,6 +77,6 @@ describe('the waiting question in the overlay', () => {
       setLang(l)
       return card(scene().snap, true).replace(/<[^>]+>/g, '')
     })
-    expect(new Set(texts).size).toBe(4)
+    expect(new Set(texts).size).toBe(UI_LANGS.length)
   })
 })

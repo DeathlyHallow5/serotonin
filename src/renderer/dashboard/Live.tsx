@@ -194,7 +194,7 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
                 <div className="row between">
                   <span className="small muted">
                     {t('Вопрос')} {q.revision > 1 ? t('· ревизия {revision}', { revision: q.revision }) : ''} ·{' '}
-                    {q.source === 'remote' ? t('собеседник') : t('вы')} · {q.kind}
+                    {q.source === 'remote' ? t('собеседник') : t('вы')}
                   </span>
                   {editing === null ? (
                     <button className="btn ghost sm" onClick={() => setEditing(q.text)} title={t('Если распознано неверно')}>

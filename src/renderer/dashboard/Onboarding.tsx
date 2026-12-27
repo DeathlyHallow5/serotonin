@@ -4,6 +4,7 @@ import { api, type ProviderTestReport } from '../lib/api'
 import { useAsync, useSnapshot } from '../lib/hooks'
 import { setLang, t, tk } from '@shared/i18n'
 import type { Ctx } from './App'
+import type { ProfilePreset } from '@shared/types'
 import { PRESET_LABEL } from './ProfilePage'
 import { AsrInstaller, AsrLangOptions, DeviceSettings } from './settings/AudioTab'
 import { ModelSelect, ProviderForm, TestResult } from './settings/Providers'
@@ -225,7 +226,7 @@ function StepProfile({ ctx }: { ctx: Ctx }) {
     <div className="col" style={{ gap: 14 }}>
       <h2>{t('Профиль')}</h2>
       <div className="preset-grid">
-        {(Object.keys(PRESET_LABEL) as Profile['preset'][]).map((k) => (
+        {(Object.keys(PRESET_LABEL) as ProfilePreset[]).map((k) => (
           <button key={k} className={`preset ${p.preset === k ? 'on' : ''}`} onClick={() => void setPreset(k)}>
             <b>{t(PRESET_LABEL[k])}</b>
           </button>

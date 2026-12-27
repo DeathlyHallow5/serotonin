@@ -102,6 +102,14 @@ export function encodeWav(pcm: Int16Array, sampleRate = 16000): Buffer {
   return Buffer.concat([h, data])
 }
 
+/**
+ * The server cuts a phrase into pieces of 60 characters, also in the middle of a word, and puts a line break between
+ * them, so «отчёте» came as «отч ёте». A piece that starts a new word brings its own space; I join them by that.
+ */
+function joined(text: string | undefined, segs: { text?: string }[]): string {
+  return segs.length ? segs.map((s) => s.text ?? '').join('') : (text ?? '')
+}
+
 async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const s = createServer()
@@ -298,7 +306,7 @@ export class WhisperSidecar {
     const noSpeech = segs.length ? Math.min(...segs.map((s) => s.no_speech_prob ?? 0)) : 0
     const avgLogprob = segs.length ? segs.reduce((n, s) => n + (s.avg_logprob ?? 0), 0) / segs.length : 0
     return {
-      text: (j.text ?? '').replace(/\s+/g, ' ').trim(),
+      text: joined(j.text, segs).replace(/\s+/g, ' ').trim(),
       lang: j.detected_language ?? j.language ?? null,
       langProb: j.detected_language_probability ?? null,
       noSpeech,

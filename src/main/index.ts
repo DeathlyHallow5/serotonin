@@ -1,19 +1,6 @@
 import { detectUiLang, profileName, setLang, t, tk } from '@shared/i18n'
-import {
-  app,
-  BrowserWindow,
-  clipboard,
-  dialog,
-  globalShortcut,
-  ipcMain,
-  Menu,
-  nativeImage,
-  safeStorage,
-  screen,
-  session,
-  shell,
-  Tray
-} from 'electron'
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, safeStorage, screen, session, shell, Tray } from 'electron'
+import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, homedir, release, totalmem, userInfo } from 'node:os'
@@ -23,6 +10,7 @@ import type {
   AnswerKind,
   AppSnapshot,
   AsrInstallResult,
+  CardGrade,
   DeepPartial,
   Lang,
   ModelRole,
@@ -30,6 +18,8 @@ import type {
   Profile,
   ProviderConfig,
   ScreenTask,
+  SessionMode,
+  SessionStartOptions,
   Settings,
   ShortcutAction,
   ShortcutResult,
@@ -37,6 +27,7 @@ import type {
 } from '@shared/types'
 import { AsrAssets, type AsrBackend } from './asr/assets'
 import { fallbackNotifier } from './audioNotice'
+import { checkAsr, checkModel } from './check'
 import { NativeLoopback } from './audio/loopback'
 import { SYSTEM_FALLBACK } from '@shared/loopback'
 import { AsrManager } from './asr/manager'
@@ -61,12 +52,17 @@ import { runStream } from './providers/runner'
 import { qaDataDir } from './qaData'
 import { Ocr } from './screen/ocr'
 import { msgStatus, SessionManager } from './session/manager'
+import { Briefs } from './session/brief'
+import { Cards } from './session/cards'
+import { MockInterview, mockLang } from './session/mock'
+import { Progress } from './session/progress'
 import { SpeechSettler } from './session/settle'
 import { Db } from './storage/db'
 import { redact, redactDeep } from './storage/redact'
 import { SecretStore } from './storage/secrets'
 import { normalizeAccelerator } from '@shared/shortcuts'
 import { SettingsStore } from './storage/settings'
+import { Updater } from './updater'
 import { trayTemplateIcon } from './util/png'
 import { createDashboard, createOverlay, createPicker, displayProtectionSupported, sanitizeBounds, titleBarColors } from './windows/windows'
 
@@ -105,6 +101,11 @@ let ocr: Ocr
 let sessionMgr: SessionManager
 let budget: BudgetManager
 let recaps: Recaps
+let briefs: Briefs
+let progress: Progress
+let mock: MockInterview
+let updater: Updater
+const cards = new Cards(db, Date.now)
 
 let dashboard: BrowserWindow | null = null
 let overlay: BrowserWindow | null = null
@@ -167,8 +168,14 @@ function broadcast(channel: string, payload: unknown): void {
 
 function asrConfig() {
   const a = s().asr
-  const language: 'auto' | Lang = a.language
-  return { backend: a.backend as AsrBackend, model: a.model, language, vocabulary: vocabularyFor(profile().preset, a.vocabulary), threads: a.threads }
+  const language: 'auto' | Lang = mock?.lang ?? a.language
+  return {
+    backend: a.backend as AsrBackend,
+    model: a.model,
+    language,
+    vocabulary: vocabularyFor(profile().preset, a.vocabulary, s().interviewTypes),
+    threads: a.threads
+  }
 }
 
 function updateLlmStatus(): void {
@@ -210,6 +217,10 @@ function applySettings(prev: Settings | null): void {
   }
   guard.setOffline(st.offline)
   budget.update(st.budget, st.pricing)
+  // A type that was deleted leaves no profile behind with a name nobody can choose.
+  for (const p of db.listProfiles()) {
+    if (p.preset.startsWith('custom:') && !st.interviewTypes.some((x) => x.id === p.preset)) db.upsertProfile({ ...p, preset: 'hr' })
+  }
   asr.setConfig(asrConfig())
   sessionMgr.settingsChanged()
   if (!prev || JSON.stringify(prev.shortcuts) !== JSON.stringify(st.shortcuts)) registerShortcuts()
@@ -331,25 +342,32 @@ function applyWindowProtection(): void {
   if (picker && !picker.isDestroyed()) picker.setContentProtection(want)
 }
 
-function afterStart(id: string, mode: 'practice' | 'live' | 'meeting'): string {
+function afterStart(id: string, mode: SessionStartOptions['mode']): string {
   asr.resetSession()
   void asr.ensure()
   warmLocalModel()
-  dashboard?.webContents.send('km:capture', { action: 'start', sessionId: id, startedAt: Date.now() - sessionMgr.sessionClockMs() })
-  if (mode !== 'meeting') showOverlay()
+  dashboard?.webContents.send('km:capture', { action: 'start', sessionId: id, startedAt: Date.now() - sessionMgr.sessionClockMs(), micOnly: mode === 'mock' })
+  if (mode !== 'meeting' && mode !== 'mock') showOverlay()
   refreshTray()
   return id
 }
 
-function startSession(mode: 'practice' | 'live' | 'meeting'): string {
+/** A session needs the request limits for itself. */
+function cancelJobs(): void {
   recaps.cancel()
+  briefs.cancel()
+  progress.cancel()
+}
+
+function startSession(mode: SessionStartOptions['mode']): string {
+  cancelJobs()
   return afterStart(sessionMgr.start({ mode }), mode)
 }
 
 function resumeSession(): string | null {
   const r = db.lastResumable()
   if (!r) return null
-  recaps.cancel()
+  cancelJobs()
   return afterStart(sessionMgr.continuePrevious(db.sessionSegments(r.id), r.mode), r.mode)
 }
 
@@ -404,7 +422,7 @@ function panic(): void {
 const SHORTCUT_ACTIONS: Record<ShortcutAction, () => void> = {
   toggleOverlay,
   toggleListen,
-  answerNow: () => sessionMgr.answerNow('say', 'hotkey'),
+  answerNow: () => (mock.active ? void mock.answered() : sessionMgr.answerNow('say', 'hotkey')),
   snapRegion: () => void beginRegion(),
   scrollUp: () => overlay?.webContents.send('km:scroll', -1),
   scrollDown: () => overlay?.webContents.send('km:scroll', 1),
@@ -458,7 +476,7 @@ function registerShortcuts(): void {
 const SCREEN_DENIED = tk('Снимки экрана выключены — разрешите их в «Настройки → Приватность»')
 
 async function beginRegion(): Promise<void> {
-  if (picker) return
+  if (picker || mock.active) return
   if (!s().consent.screen) {
     sessionMgr.notice(t(SCREEN_DENIED))
     return
@@ -538,9 +556,34 @@ function outgoingPreview(): OutgoingPreview {
       t('Провайдеру ответов уходит: текст текущего вопроса, последние минуты транскрипта, подходящие фрагменты CV/JD и заметки профиля'),
       t('Снимки экрана — только после вашего выделения и подтверждения'),
       t('Весь транскрипт сессии — только когда вы сами нажмёте «Подвести итоги»'),
+      t('Вакансия, резюме, ваши ответы на пробном собеседовании и прошлые итоги — только когда вы сами запускаете их в «Подготовке»'),
       st.history && st.consent.history ? t('История сохраняется только на этом компьютере (SQLite)') : t('История не сохраняется')
     ]
   }
+}
+
+async function checkForUpdate(quiet: boolean): Promise<void> {
+  const u = s().updates
+  if (quiet && (!u.check || s().offline || !s().onboarded)) return
+  const asked = quiet ? await updater.daily(u.checkedAt) : await updater.check()
+  if (asked) settings.patch({ updates: { checkedAt: Date.now() } })
+}
+
+function installUpdate(): void {
+  if (sessionMgr.active) throw new Error(t('Сначала завершите текущую сессию'))
+  const file = updater.installer()
+  // The installer replaces the files of the app, so the app has to be gone by then.
+  const child = spawn(file, [], { detached: true, stdio: 'ignore' })
+  child.once('error', (e) => {
+    log('update_install', { message: e.message })
+    sessionMgr.snap.update = { state: 'error', message: t('Установщик не запустился: {v}', { v: e.message }) }
+    emit()
+  })
+  child.once('spawn', () => {
+    child.unref()
+    quitting = true
+    app.quit()
+  })
 }
 
 function trayImage(file: string): Electron.NativeImage {
@@ -693,7 +736,27 @@ function registerIpc(): void {
     return r
   })
 
-  handle('km:session:start', (mode: 'practice' | 'live' | 'meeting') => startSession(mode))
+  handle('km:session:start', (mode: SessionMode) => startSession(mode))
+  handle('km:mock:start', (o: { questions: number; speak: boolean; lang?: Lang }) => {
+    const prev = structuredClone(s())
+    settings.patch({ mock: { questions: o.questions, speak: o.speak } })
+    applySettings(prev)
+    return mock.start({ questions: o.questions, lang: o.lang ?? mockLang(s().asr.language, s().uiLang) })
+  })
+  handle('km:mock:answered', (typed?: string) => mock.answered(typed))
+  handle('km:mock:retry', () => mock.retry())
+  handle('km:brief:status', (profileId: string) => briefs.status(profileId))
+  handle('km:brief:generate', (profileId: string) => briefs.generate(profileId))
+  handle('km:cards:deck', () => cards.deck())
+  handle('km:cards:grade', (id: string, grade: CardGrade) => cards.grade(id, grade))
+  handle('km:cards:hide', (id: string) => cards.hide(id))
+  handle('km:progress:status', (scope: string) => progress.status(scope))
+  handle('km:progress:generate', (scope: string) => progress.generate(scope))
+  handle('km:update:check', () => checkForUpdate(false))
+  handle('km:update:download', () => updater.download())
+  handle('km:update:install', () => installUpdate())
+  handle('km:check:asr', (pcm: ArrayBuffer | null) => checkAsr(asr, pcm && pcm.byteLength ? new Int16Array(pcm) : null))
+  handle('km:check:model', () => checkModel({ settings: s(), registry, budget, db, newId: () => randomUUID() }).finally(updateLlmStatus))
   handle('km:session:resume', () => resumeSession())
   handle('km:session:stop', () => stopSession())
   handle('km:session:toggleListen', () => toggleListen())
@@ -742,7 +805,10 @@ function registerIpc(): void {
   })
   const noteFallback = fallbackNotifier(sessionMgr)
   ipcMain.on('km:audio-status', (_e, m: { source: Source; state: 'ok' | 'off' | 'warn' | 'error'; k: string; v?: Record<string, string | number> }) => {
-    sessionMgr.setStatus(m.source === 'user' ? 'mic' : 'system', msgStatus(m.state, String(m.k).slice(0, 400), m.v && typeof m.v === 'object' ? m.v : undefined))
+    sessionMgr.setStatus(
+      m.source === 'user' ? 'mic' : 'system',
+      msgStatus(m.state, String(m.k).slice(0, 400), m.v && typeof m.v === 'object' ? m.v : undefined)
+    )
     noteFallback({ ...m, k: String(m.k).slice(0, 400), v: m.v && typeof m.v === 'object' ? m.v : undefined })
     if (m.state === 'error') log('audio_error', m)
     else if (m.k === SYSTEM_FALLBACK) log('audio_fallback', m)
@@ -777,6 +843,7 @@ function registerIpc(): void {
   })
   handle('km:profiles:remove', (id: string) => {
     if (db.listProfiles().length <= 1) throw new Error(t('Нельзя удалить последний профиль'))
+    briefs.cancel(id)
     db.deleteProfile(id)
     if (s().activeProfileId === id) settings.patch({ activeProfileId: db.listProfiles()[0].id })
     asr.setConfig(asrConfig())
@@ -820,12 +887,14 @@ function registerIpc(): void {
   handle('km:history:get', (id: string) => db.sessionDetail(id))
   handle('km:history:remove', (id: string) => {
     recaps.cancel(id)
+    progress.cancel()
     db.deleteSession(id)
     if (sessionMgr.snap.endedSessionId === id) sessionMgr.snap.endedSessionId = null
     emit()
   })
   handle('km:history:removeAll', () => {
     recaps.cancel()
+    progress.cancel()
     db.deleteAllHistory()
     sessionMgr.snap.endedSessionId = null
     emit()
@@ -959,7 +1028,7 @@ app.whenReady().then(() => {
       updateLlmStatus()
     }
   })
-  recaps = new Recaps({
+  const thorough = {
     settings: s,
     db,
     resolve: () => registry.resolve('post_session_summary', s()) ?? registry.resolve('deep_answer', s()) ?? registry.resolve('quick_answer', s()),
@@ -967,6 +1036,44 @@ app.whenReady().then(() => {
     sessionActive: () => sessionMgr.active,
     newId: () => randomUUID(),
     now: Date.now,
+    log
+  }
+  recaps = new Recaps(thorough)
+  briefs = new Briefs(thorough)
+  progress = new Progress(thorough)
+  mock = new MockInterview({
+    ...thorough,
+    // The candidate waits for the next question, so the quick model asks it.
+    resolve: () => registry.resolve('quick_answer', s()) ?? registry.resolve('deep_answer', s()),
+    profile,
+    startSession: () => {
+      asr.setConfig(asrConfig())
+      return startSession('mock')
+    },
+    clock: () => sessionMgr.sessionClockMs(),
+    addLine: (source, text) => sessionMgr.addLine(source, text),
+    heard: () => sessionMgr.heard(),
+    settle: () => settler.settle(['user']).done,
+    set: (state) => {
+      sessionMgr.snap.mock = state
+      emit()
+    }
+  })
+  sessionMgr.onStop(() => {
+    if (!mock.active) return
+    mock.reset()
+    asr.setConfig(asrConfig())
+  })
+  updater = new Updater({
+    fetch: guard.fetch,
+    dir: join(dataDir, 'updates'),
+    current: app.getVersion(),
+    platform: process.platform,
+    now: Date.now,
+    set: (state) => {
+      sessionMgr.snap.update = state
+      emit()
+    },
     log
   })
   const sileroModel = app.isPackaged ? join(process.resourcesPath, 'silero_vad.onnx') : join(app.getAppPath(), 'resources', 'silero_vad.onnx')
@@ -1020,6 +1127,8 @@ app.whenReady().then(() => {
   refreshTray()
   dashboard = makeDashboard()
   dashboard.setIcon(icon)
+  // Not while the app starts, and never from a build that is not installed.
+  if (app.isPackaged) setTimeout(() => void checkForUpdate(true), 15_000)
 })
 
 app.on('second-instance', showDashboard)

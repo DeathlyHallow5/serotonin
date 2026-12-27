@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useState, type CSSProperties } from 'react'
-import type { AppSnapshot, SessionStartOptions } from '@shared/types'
+import type { AppSnapshot, SessionMode } from '@shared/types'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
 import { locale, t } from '@shared/i18n'
 import { pretty } from '../lib/keys'
 import type { Ctx } from './App'
+import { QuickCheck } from './QuickCheck'
 import { SessionPrep } from './SessionPrep'
 import { fmtDate, Status } from './ui'
 import { Voices } from './Voices'
@@ -47,9 +48,10 @@ export function voiceState(snap: AppSnapshot) {
 }
 
 export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
-  const [mode, setMode] = useState<SessionStartOptions['mode']>('practice')
+  const [mode, setMode] = useState<SessionMode>('practice')
   const [preview] = useAsync(() => api.preview(), [ctx.settings.roles])
   const [sessions] = useAsync(() => api.history.list(), [snap.sessionId])
+  const [deck] = useAsync(() => api.cards.deck(), [snap.sessionId])
   const st = snap.status
   const s = ctx.settings
   const noModel = !s.roles.quick_answer
@@ -59,6 +61,14 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
   return (
     <div className="page home">
       {snap.notice && !snap.sessionId && <div className="banner warn">{snap.notice}</div>}
+      {!snap.sessionId && !!deck?.due.length && (
+        <div className="banner row between">
+          <span>{t('Карточек к повторению сегодня: {n}. Это около пяти минут.', { n: deck.due.length })}</span>
+          <button className="btn sm" onClick={() => ctx.go('train', 'cards')}>
+            {t('Открыть карточки')}
+          </button>
+        </div>
+      )}
       {!snap.sessionId && snap.endedSessionId && (
         <div className="banner row between">
           <span>{t('Сессия завершена. Можно разобрать вопросы и ответы.')}</span>
@@ -155,6 +165,7 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
         <Status name={t('Оверлей')} st={st.overlay} />
         <Status name={t('Защита экрана')} st={st.protection} />
         <Status name={t('Сеть')} st={st.network} />
+        <QuickCheck ctx={ctx} busy={!!snap.sessionId} />
       </section>
 
       <div className="home-grid">

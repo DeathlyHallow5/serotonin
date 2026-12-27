@@ -1,11 +1,7 @@
 import { t } from '@shared/i18n'
-import type { ChatMessage, Profile, Recap, RecapItem, RecapResult, RecapStatus, RecapVerdict, Settings, TranscriptSegment, UiLang } from '@shared/types'
-import type { BudgetManager } from '../budget/budget'
-import { fence, PRESET_HINT } from '../context/prompt'
-import type { Chunk } from '../context/retrieval'
-import { ProviderError, toAppError } from '../providers/errors'
-import { runStream } from '../providers/runner'
-import type { Db } from '../storage/db'
+import type { Recap, RecapItem, RecapResult, RecapStatus, RecapVerdict, TranscriptSegment, UiLang } from '@shared/types'
+import { fence, presetHint } from '../context/prompt'
+import { type AskDeps, askModel, documents, failure, json, Refused, rescue, str, strings, UI_NAME } from './ask'
 import type { ResolvedTarget } from './manager'
 
 export const RECAP_VERSION = 'recap-1'
@@ -15,10 +11,7 @@ export const RECAP_VERSION = 'recap-1'
 const PART_CHARS = { cloud: 16_000, local: 6_000 }
 const PART_TOKENS = { cloud: 6_000, local: 2_000 }
 const DOC_CHARS = { cloud: 4_000, local: 1_000 }
-// The first token of a long reply comes after the model has read the whole part.
-const MIN_TIMEOUT_MS = 120_000
 
-const UI_NAME: Record<UiLang, string> = { ru: 'Russian', uk: 'Ukrainian', en: 'English', zh: 'Simplified Chinese' }
 const VERDICTS: RecapVerdict[] = ['good', 'partial', 'weak', 'missed']
 
 export interface Turn {
@@ -70,7 +63,7 @@ export function splitTurns(all: Turn[], maxChars: number): string[] {
   return parts
 }
 
-function system(uiLang: UiLang, profile: Profile, heard: boolean, practice: boolean): string {
+function system(uiLang: UiLang, hint: string, heard: boolean, practice: boolean): string {
   return [
     'You are an experienced interviewer who reviews a finished interview and coaches the candidate ("Me").',
     'Rules:',
@@ -80,7 +73,7 @@ function system(uiLang: UiLang, profile: Profile, heard: boolean, practice: bool
     '- Be concrete and honest, without flattery and without harshness.',
     practice ? '- This was a practice session: "Me" may read the questions aloud and then answer them.' : '',
     heard ? '' : '- The microphone of the candidate was not recorded, so the answers are unknown. Do not guess them.',
-    `- Context: ${PRESET_HINT[profile.preset]}`,
+    `- Context: ${hint}`,
     `- Write in ${UI_NAME[uiLang]}. Keep technical names in their original spelling.`,
     '- Reply with one JSON object and nothing else: no markdown fence, no comments.'
   ]
@@ -99,53 +92,6 @@ const FINAL_FORMAT = `Below are all questions of the interview with the verdicts
 JSON shape:
 {"overview":"2-3 sentences: how it went and the main reason","strengths":["up to 4 short points, each backed by an answer"],"weak":["up to 5 short points: a pattern or a gap in knowledge, with the question it showed in"],"study":[{"topic":"what to learn or practise","why":"one sentence: what exactly to look at and why"}]}
 Give 3-6 study topics, the most useful first. Leave a list empty rather than filling it with general advice.`
-
-function json(text: string): Record<string, unknown> | null {
-  const from = text.indexOf('{')
-  const to = text.lastIndexOf('}')
-  if (from < 0 || to <= from) return null
-  try {
-    const v: unknown = JSON.parse(text.slice(from, to + 1))
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
-  } catch {
-    return null
-  }
-}
-
-/** Complete objects from a reply that was cut off at the size limit. */
-function rescue(text: string): unknown[] {
-  const start = text.indexOf('[')
-  const out: unknown[] = []
-  let depth = 0
-  let from = 0
-  let quoted = false
-  for (let i = start + 1; start >= 0 && i < text.length; i++) {
-    const c = text[i]
-    if (quoted) {
-      if (c === '\\') i++
-      else if (c === '"') quoted = false
-    } else if (c === '"') quoted = true
-    else if (c === '{') {
-      if (depth++ === 0) from = i
-    } else if (c === '}' && --depth === 0) {
-      try {
-        out.push(JSON.parse(text.slice(from, i + 1)))
-      } catch {
-        // Not an item: skipped, the others are still good.
-      }
-    } else if (c === ']' && depth === 0) break
-  }
-  return out
-}
-
-const str = (v: unknown, max = 1200): string => (typeof v === 'string' ? v.trim().slice(0, max) : '')
-const strings = (v: unknown, max: number): string[] =>
-  Array.isArray(v)
-    ? v
-        .map((x) => str(x, 400))
-        .filter(Boolean)
-        .slice(0, max)
-    : []
 
 /** null: the reply was not what I asked for. An empty list is a valid reply. */
 export function parseItems(text: string, heard: boolean): RecapItem[] | null {
@@ -175,29 +121,10 @@ export function parseFinal(text: string): Pick<Recap, 'overview' | 'strengths' |
   return { overview, strengths: strings(r.strengths, 4), weak: strings(r.weak, 5), study: study.slice(0, 6) }
 }
 
-function documents(chunks: Chunk[], profile: Profile, max: number): string {
-  const parts: string[] = []
-  for (const [kind, tag] of [
-    ['jd', 'job'],
-    ['cv', 'cv'],
-    ['notes', 'notes']
-  ] as const) {
-    const own = kind === 'notes' && profile.notes.trim() ? [profile.notes.trim()] : []
-    const text = [...own, ...chunks.filter((c) => c.kind === kind).map((c) => c.text)].map(fence).join('\n\n').slice(0, max)
-    if (text) parts.push(`<${tag}>\n${text}\n</${tag}>`)
-  }
-  return parts.join('\n\n')
-}
-
-export interface RecapDeps {
-  settings(): Settings
-  db: Db
+export interface RecapDeps extends AskDeps {
   resolve(): ResolvedTarget | null
-  budget: BudgetManager
   sessionActive(): boolean
-  newId(): string
   now(): number
-  log(kind: string, data: unknown): void
 }
 
 interface Job {
@@ -205,15 +132,6 @@ interface Job {
   done: number
   total: number
   result: Promise<RecapResult>
-}
-
-class Refused extends Error {
-  constructor(
-    message: string,
-    readonly budget = false
-  ) {
-    super(message)
-  }
 }
 
 export class Recaps {
@@ -238,13 +156,7 @@ export class Recaps {
     this.jobs.set(sessionId, job)
     job.result = this.run(sessionId, job)
       .then((recap): RecapResult => ({ ok: true, recap }))
-      .catch((e: unknown): RecapResult => {
-        if (e instanceof Refused) return { ok: false, message: e.message, budget: e.budget }
-        const err = e instanceof ProviderError ? e.appError : toAppError(e)
-        this.d.log('recap_error', { code: err.code, status: err.status })
-        if (err.code === 'cancelled') return { ok: false, message: t('Подготовка итогов остановлена'), budget: false }
-        return { ok: false, message: err.detail ? `${err.message}: ${err.detail}` : err.message, budget: false }
-      })
+      .catch((e: unknown): RecapResult => failure(e, 'recap', t('Подготовка итогов остановлена'), this.d.log))
       .finally(() => this.jobs.delete(sessionId))
     return job.result
   }
@@ -266,9 +178,9 @@ export class Recaps {
     const s = this.d.settings()
     const size = target.isLocal ? 'local' : 'cloud'
     const profiles = this.d.db.listProfiles()
-    const profile = profiles.find((p) => p.id === session.profile_id) ?? { id: '', name: '', preset: 'hr', style: 'natural', notes: '' }
+    const profile = profiles.find((p) => p.id === session.profile_id) ?? { id: '', name: '', preset: 'hr' as const, style: 'natural' as const, notes: '' }
     const heard = segments.some((x) => x.source === 'user')
-    const rules = system(s.uiLang, profile, heard, session.mode === 'practice')
+    const rules = system(s.uiLang, presetHint(profile.preset, s.interviewTypes), heard, session.mode === 'practice')
     const docs = documents(this.d.db.chunksForProfile(profile.id), profile, DOC_CHARS[size])
     const parts = splitTurns(turns(segments), PART_CHARS[size])
     job.total = parts.length + 1
@@ -276,72 +188,50 @@ export class Recaps {
     const items: RecapItem[] = []
     for (const [i, part] of parts.entries()) {
       const user = [docs, `Part ${i + 1} of ${parts.length}.\n<transcript>\n${part}\n</transcript>`, ITEMS_FORMAT].filter(Boolean).join('\n\n')
-      items.push(...(await this.ask(sessionId, target, job.ctrl.signal, rules, user, PART_TOKENS[size], (x) => parseItems(x, heard))))
+      items.push(
+        ...(await askModel(this.d, {
+          sessionId,
+          target,
+          signal: job.ctrl.signal,
+          rules,
+          user,
+          maxTokens: PART_TOKENS[size],
+          kind: 'recap',
+          parse: (x) => parseItems(x, heard)
+        }))
+      )
       job.done++
     }
     if (!items.length) throw new Refused(t('В разговоре не нашлось вопросов к вам'))
 
-    const brief = items.map(({ at, question, answer, verdict, missing }) => ({ at, question, answer: answer.slice(0, 300), verdict, missing: missing.slice(0, 300) }))
-    const final = await this.ask(
+    const brief = items.map(({ at, question, answer, verdict, missing }) => ({
+      at,
+      question,
+      answer: answer.slice(0, 300),
+      verdict,
+      missing: missing.slice(0, 300)
+    }))
+    const final = await askModel(this.d, {
       sessionId,
       target,
-      job.ctrl.signal,
+      signal: job.ctrl.signal,
       rules,
-      `<items>\n${fence(JSON.stringify(brief))}\n</items>\n\n${FINAL_FORMAT}`,
-      PART_TOKENS[size],
-      parseFinal
-    )
+      user: `<items>\n${fence(JSON.stringify(brief))}\n</items>\n\n${FINAL_FORMAT}`,
+      maxTokens: PART_TOKENS[size],
+      kind: 'recap',
+      parse: parseFinal
+    })
     job.done++
-    const recap: Recap = { ...final, strengths: heard ? final.strengths : [], items, heard, provider: target.cfg.id, model: target.model, createdAt: this.d.now() }
+    const recap: Recap = {
+      ...final,
+      strengths: heard ? final.strengths : [],
+      items,
+      heard,
+      provider: target.cfg.id,
+      model: target.model,
+      createdAt: this.d.now()
+    }
     this.d.db.saveRecap(sessionId, recap)
     return recap
   }
-
-  private async ask<T>(
-    sessionId: string,
-    target: ResolvedTarget,
-    signal: AbortSignal,
-    rules: string,
-    user: string,
-    maxTokens: number,
-    parse: (text: string) => T | null
-  ): Promise<T> {
-    const messages: ChatMessage[] = [
-      { role: 'system', content: rules },
-      { role: 'user', content: user }
-    ]
-    // Models forget the format now and then; the second attempt nearly always keeps to it.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const s = this.d.settings()
-      if (!target.isLocal && s.offline) throw new Refused(t('Офлайн-режим: эта модель работает в облаке'))
-      if (!target.isLocal && !s.consent.cloud) throw new Refused(t('Отправка в облако не разрешена'))
-      const gate = this.d.budget.canStart(target.isLocal)
-      if (!gate.ok) {
-        const money = gate.reason !== 'rate' && gate.reason !== 'concurrency'
-        throw new Refused(money ? gate.reason : t('Лимит запросов приложения — подождите или увеличьте лимит'), money)
-      }
-      this.d.budget.begin()
-      let usage: { inputTokens: number; outputTokens: number } | null = null
-      let text: string
-      try {
-        const res = await runStream(
-          target.adapter,
-          { model: target.model, messages, maxTokens, temperature: 0.2 },
-          signal,
-          { onText: () => {} },
-          { timeoutMs: Math.max(target.cfg.timeoutMs, MIN_TIMEOUT_MS) }
-        )
-        usage = res.usage
-        text = res.text
-      } finally {
-        const cost = this.d.budget.end(target.cfg.id, target.model, target.isLocal, usage)
-        if (usage) this.d.db.addUsage(this.d.newId(), sessionId, target.cfg.id, target.model, usage.inputTokens, usage.outputTokens, cost)
-      }
-      const parsed = parse(text)
-      if (parsed) return parsed
-      this.d.log('recap_format', { model: target.model, attempt, chars: text.length })
-    }
-    throw new Refused(t('Модель ответила не в том формате. Попробуйте ещё раз или выберите другую модель.'))
-  }
 }
-

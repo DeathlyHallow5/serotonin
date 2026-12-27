@@ -1,5 +1,17 @@
 import { DatabaseSync } from 'node:sqlite'
-import type { AnswerEvent, KnowledgeDoc, Profile, QuestionEvent, Recap, ResumableSession, SessionSummary, Source, TranscriptSegment } from '@shared/types'
+import type {
+  AnswerEvent,
+  Brief,
+  KnowledgeDoc,
+  Profile,
+  ProgressReport,
+  QuestionEvent,
+  Recap,
+  ResumableSession,
+  SessionSummary,
+  Source,
+  TranscriptSegment
+} from '@shared/types'
 import type { Chunk } from '../context/retrieval'
 
 const MIGRATIONS: string[] = [
@@ -26,7 +38,10 @@ const MIGRATIONS: string[] = [
      input_tokens INTEGER, output_tokens INTEGER, cost_usd REAL);
    CREATE INDEX ix_usage_at ON usage_events(at);
    CREATE TABLE app_diagnostics(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, data TEXT);`,
-  `CREATE TABLE recaps(session_id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL);`
+  `CREATE TABLE recaps(session_id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL);`,
+  `CREATE TABLE briefs(profile_id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+   CREATE TABLE card_state(card_id TEXT PRIMARY KEY, box INTEGER NOT NULL, due_at INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0);
+   CREATE TABLE progress_reports(scope TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL);`
 ]
 
 type Row = Record<string, unknown>
@@ -183,12 +198,59 @@ export class Db {
       .run(JSON.stringify(r), r.createdAt, sessionId)
   }
 
+  /** Finished reviews with their sessions, oldest first. */
+  recapHistory(profileId?: string): { sessionId: string; title: string; startedAt: number; profileId: string; recap: Recap }[] {
+    const rows = this.sql
+      .prepare(
+        `SELECT s.id, s.title, s.started_at, s.profile_id, r.data FROM recaps r JOIN sessions s ON s.id=r.session_id
+         WHERE ? IS NULL OR s.profile_id=? ORDER BY s.started_at`
+      )
+      .all(profileId ?? null, profileId ?? null) as Row[]
+    return rows.map((r) => ({
+      sessionId: String(r.id),
+      title: String(r.title ?? ''),
+      startedAt: Number(r.started_at),
+      profileId: String(r.profile_id ?? ''),
+      recap: JSON.parse(String(r.data)) as Recap
+    }))
+  }
+
+  brief(profileId: string): Brief | null {
+    const r = this.sql.prepare('SELECT data FROM briefs WHERE profile_id=?').get(profileId) as { data: string } | undefined
+    return r ? (JSON.parse(r.data) as Brief) : null
+  }
+
+  /** The profile may have been deleted while the model was working. */
+  saveBrief(profileId: string, b: Brief): void {
+    this.sql
+      .prepare('INSERT OR REPLACE INTO briefs(profile_id, data, created_at) SELECT id, ?, ? FROM profiles WHERE id=?')
+      .run(JSON.stringify(b), b.createdAt, profileId)
+  }
+
+  cardStates(): Map<string, { box: number; dueAt: number; hidden: boolean }> {
+    const rows = this.sql.prepare('SELECT * FROM card_state').all() as Row[]
+    return new Map(rows.map((r) => [String(r.card_id), { box: Number(r.box), dueAt: Number(r.due_at), hidden: Number(r.hidden) === 1 }]))
+  }
+
+  saveCardState(id: string, box: number, dueAt: number, hidden: boolean): void {
+    this.sql.prepare('INSERT OR REPLACE INTO card_state(card_id, box, due_at, hidden) VALUES (?,?,?,?)').run(id, box, dueAt, hidden ? 1 : 0)
+  }
+
+  progressReport(scope: string): ProgressReport | null {
+    const r = this.sql.prepare('SELECT data FROM progress_reports WHERE scope=?').get(scope) as { data: string } | undefined
+    return r ? (JSON.parse(r.data) as ProgressReport) : null
+  }
+
+  saveProgressReport(scope: string, p: ProgressReport): void {
+    this.sql.prepare('INSERT OR REPLACE INTO progress_reports(scope, data, created_at) VALUES (?,?,?)').run(scope, JSON.stringify(p), p.createdAt)
+  }
+
   /** The most recent finished session that has any transcript — the one "Continue previous session" picks up. */
   lastResumable(): ResumableSession | null {
     const r = this.sql
       .prepare(
         `SELECT s.*, (SELECT COUNT(*) FROM transcript_segments t WHERE t.session_id=s.id) AS segs
-         FROM sessions s WHERE s.status!='active' ORDER BY COALESCE(s.ended_at, s.started_at) DESC LIMIT 1`
+         FROM sessions s WHERE s.status!='active' AND COALESCE(s.mode, '')!='mock' ORDER BY COALESCE(s.ended_at, s.started_at) DESC LIMIT 1`
       )
       .get() as Row | undefined
     if (!r || Number(r.segs) === 0) return null
@@ -222,13 +284,27 @@ export class Db {
         this.sql.prepare(`DELETE FROM ${t} WHERE session_id=?`).run(id)
       }
       this.sql.prepare('DELETE FROM sessions WHERE id=?').run(id)
+      // An overall report retells the sessions it was made from.
+      for (const r of this.sql.prepare('SELECT scope, data FROM progress_reports').all() as { scope: string; data: string }[]) {
+        if ((JSON.parse(r.data) as ProgressReport).sessionIds.includes(id)) this.sql.prepare('DELETE FROM progress_reports WHERE scope=?').run(r.scope)
+      }
     })
     this.purgeWal()
   }
 
   deleteAllHistory(): void {
     this.tx(() => {
-      for (const t of ['transcript_segments', 'questions', 'answers', 'usage_events', 'recaps', 'sessions', 'app_diagnostics']) {
+      for (const t of [
+        'transcript_segments',
+        'questions',
+        'answers',
+        'usage_events',
+        'recaps',
+        'card_state',
+        'progress_reports',
+        'sessions',
+        'app_diagnostics'
+      ]) {
         this.sql.exec(`DELETE FROM ${t}`)
       }
     })
@@ -258,6 +334,8 @@ export class Db {
   deleteProfile(id: string): void {
     this.tx(() => {
       for (const d of this.listDocs(id)) this.deleteDocInner(d.id)
+      this.sql.prepare('DELETE FROM briefs WHERE profile_id=?').run(id)
+      this.sql.prepare('DELETE FROM progress_reports WHERE scope=?').run(id)
       this.sql.prepare('DELETE FROM profiles WHERE id=?').run(id)
     })
   }

@@ -78,7 +78,7 @@ describe('an engine that cannot be started', () => {
       expect(await mgr.ensure()).toBe(false)
       texts.push(mgr.status.error)
     }
-    expect(new Set(texts).size).toBe(4)
+    expect(new Set(texts).size).toBe(UI_LANGS.length)
     expect(texts).toContain(
       'Не удалось запустить whisper-server (EACCES): запуск заблокирован (антивирус или права доступа) — добавьте папку приложения в исключения'
     )
@@ -207,6 +207,16 @@ describe('the connection to the server', () => {
     const job = { sessionId: 's', utteranceId: 'u', source: 'remote' as const, pcm: new Int16Array(1600), startMs: 0, endMs: 100, final: true }
     return { mgr, ev, job }
   }
+
+  it('gives back a word that the server has cut between two pieces', async () => {
+    const pieces = [' и что пишете в отч', 'ёте?', ' Дальше']
+    onInference = (_req, res) =>
+      void res.setHeader('content-type', 'application/json').end(JSON.stringify({ text: pieces.join('\n'), segments: pieces.map((text) => ({ text })) }))
+    const sc = new WhisperSidecar({ serverPath: exe('x.exe'), modelPath: 'm', threads: 1 }, fetch)
+    await sc.start()
+    expect((await sc.transcribe(new Int16Array(1600), 'ru', '')).text).toBe('и что пишете в отчёте? Дальше')
+    sc.stop()
+  })
 
   it('is a new one for every request, so none is sent into one the server has dropped', async () => {
     const sc = new WhisperSidecar({ serverPath: exe('x.exe'), modelPath: 'm', threads: 1 }, fetch)

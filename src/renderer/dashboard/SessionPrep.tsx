@@ -4,14 +4,14 @@ import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import type { Ctx } from './App'
-import { PRESET_LABEL, ProfileDocs } from './ProfilePage'
+import { PresetSelect, ProfileDocs } from './ProfilePage'
 
 const SAVE_MS = 500
 /** The prompt takes only this much of the notes (see buildPrompt). */
 const NOTES_USED = 600
 
 /** What the conversation is about, set right before it starts. It edits the chosen profile, so the next time it is still there. */
-export function SessionPrep({ ctx }: { ctx: Ctx }) {
+export function SessionPrep({ ctx, onDocs }: { ctx: Ctx; onDocs?: () => void }) {
   const [profiles, setProfiles] = useState<Profile[] | null>(null)
   const pending = useRef<Profile | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -82,13 +82,7 @@ export function SessionPrep({ ctx }: { ctx: Ctx }) {
         </label>
         <label className="field">
           <span>{t('Тип интервью')}</span>
-          <select className="input" value={draft.preset} onChange={(e) => edit({ preset: e.target.value as Profile['preset'] })}>
-            {Object.entries(PRESET_LABEL).map(([k, v]) => (
-              <option key={k} value={k}>
-                {t(v)}
-              </option>
-            ))}
-          </select>
+          <PresetSelect ctx={ctx} value={draft.preset} onChange={(preset) => edit({ preset })} />
         </label>
       </div>
       <label className="field">
@@ -108,7 +102,7 @@ export function SessionPrep({ ctx }: { ctx: Ctx }) {
           })}
         </div>
       )}
-      <ProfileDocs profileId={draft.id} />
+      <ProfileDocs profileId={draft.id} onChange={onDocs} />
     </section>
   )
 }

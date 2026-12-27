@@ -14,8 +14,8 @@ export interface SystemAudioMessage {
   failed?: LoopbackFailure
 }
 export type Lang = 'ru' | 'uk' | 'en' | 'pl'
-// The interface language. It is a list of its own: Polish is spoken and answered but has no interface yet, Chinese is the other way round.
-export type UiLang = 'ru' | 'uk' | 'en' | 'zh'
+// The interface language. It is a list of its own: Chinese has an interface but is neither recognized nor answered.
+export type UiLang = 'ru' | 'uk' | 'en' | 'zh' | 'pl'
 
 export interface TranscriptSegment {
   sessionId: string
@@ -170,12 +170,22 @@ export interface ModelPrice {
 }
 
 export type ProfilePreset = 'hr' | 'backend' | 'frontend' | 'devops' | 'qa' | 'web_pentest' | 'system_design' | 'coding' | 'meeting'
+/** An interview type of the user's own; a profile refers to it by id. */
+export interface InterviewType {
+  id: CustomPreset
+  name: string
+  /** What to pay attention to in the answers. */
+  hint: string
+  /** Terms that speech recognition must spell right. */
+  terms: string[]
+}
+export type CustomPreset = `custom:${string}`
 export type AnswerStyle = 'short' | 'natural' | 'academic' | 'english_b2'
 
 export interface Profile {
   id: string
   name: string
-  preset: ProfilePreset
+  preset: ProfilePreset | CustomPreset
   style: AnswerStyle
   notes: string
 }
@@ -231,6 +241,11 @@ export interface Settings {
   pricing: Record<string, ModelPrice>
   roles: RoleMap
   activeProfileId: string
+  interviewTypes: InterviewType[]
+  /** The practice interview: how many questions, and whether they are read aloud. */
+  mock: { questions: number; speak: boolean }
+  /** Once a day the app asks GitHub for the latest version. */
+  updates: { check: boolean; checkedAt: number }
   consent: Consent
   window: WindowSettings
 }
@@ -305,6 +320,9 @@ export interface AppSnapshot {
   levels: Record<Source, number>
   /** Answer-now was pressed and waits for the phrase being spoken. */
   answerPending: boolean
+  /** The practice interview that is going on; hints are off while it runs. */
+  mock: MockState | null
+  update: UpdateState
   notice: string | null
 }
 
@@ -342,9 +360,108 @@ export interface Recap {
 }
 /** budget: a money limit stopped it, the user can allow the overrun. */
 export type RecapResult = { ok: true; recap: Recap } | { ok: false; message: string; budget: boolean }
+/** The model a long job would go to, so the user sees where the text is sent before pressing the button. */
+export interface JobTarget {
+  label: string
+  model: string
+  local: boolean
+}
 export interface RecapStatus {
   running: { done: number; total: number } | null
-  target: { label: string; model: string; local: boolean } | null
+  target: JobTarget | null
+}
+
+export interface MockState {
+  phase: 'thinking' | 'answering' | 'finished' | 'error'
+  /** The question on screen; it stays there while the next one is being prepared. */
+  question: string
+  followUp: boolean
+  /** Number of the main question; follow-ups keep the number of theirs. */
+  n: number
+  total: number
+  lang: Lang
+  /** Start of the answer on the session clock: what was said before it belongs to earlier questions. */
+  sinceMs: number
+  error: { message: string; budget: boolean } | null
+}
+
+export interface Brief {
+  overview: string
+  questions: { question: string; why: string; hint: string }[]
+  gaps: { topic: string; advice: string }[]
+  strengths: string[]
+  ask: string[]
+  /** Documents it was made from: when they change, the brief is out of date. */
+  docIds: string[]
+  model: string
+  createdAt: number
+}
+export interface BriefStatus {
+  brief: Brief | null
+  running: boolean
+  target: JobTarget | null
+  hasJob: boolean
+  hasCv: boolean
+  stale: boolean
+}
+export type BriefResult = { ok: true; brief: Brief } | { ok: false; message: string; budget: boolean }
+
+export type CardGrade = 'again' | 'hard' | 'good'
+export interface Card {
+  id: string
+  question: string
+  better: string
+  missing: string
+  sessionId: string
+  sessionTitle: string
+  box: number
+  dueAt: number
+}
+export interface CardDeck {
+  due: Card[]
+  total: number
+  /** Answered well often enough to come back only once a month. */
+  known: number
+  nextAt: number | null
+}
+
+export interface ProgressRow {
+  sessionId: string
+  title: string
+  startedAt: number
+  good: number
+  partial: number
+  weak: number
+  missed: number
+}
+export interface ProgressReport {
+  overview: string
+  repeating: { topic: string; advice: string }[]
+  improved: string[]
+  next: string[]
+  sessionIds: string[]
+  model: string
+  createdAt: number
+}
+export interface ProgressStatus {
+  rows: ProgressRow[]
+  report: ProgressReport | null
+  stale: boolean
+  running: boolean
+  target: JobTarget | null
+}
+export type ProgressResult = { ok: true; report: ProgressReport } | { ok: false; message: string; budget: boolean }
+
+export type UpdateState =
+  | { state: 'idle' | 'checking' | 'none' }
+  | { state: 'available'; version: string; url: string; canInstall: boolean }
+  | { state: 'downloading'; version: string; received: number; total: number }
+  | { state: 'ready'; version: string }
+  | { state: 'error'; message: string; version?: string }
+
+export interface CheckResult {
+  ok: boolean | null
+  detail: string
 }
 
 export interface SessionSummary {
@@ -361,7 +478,7 @@ export interface ResumableSession {
   title: string
   startedAt: number
   endedAt: number | null
-  mode: 'practice' | 'live' | 'meeting'
+  mode: SessionMode
   interrupted: boolean
   segments: number
 }
@@ -388,8 +505,9 @@ export type AsrInstallResult = { ok: true; running: boolean; warnings: AsrPrefli
 /** How much silence ends a phrase: reliable — 700 ms (the original behaviour), fast — 400 ms. */
 export type EndOfSpeech = 'reliable' | 'fast'
 
+export type SessionMode = 'practice' | 'live' | 'meeting'
 export interface SessionStartOptions {
-  mode: 'practice' | 'live' | 'meeting'
+  mode: SessionMode | 'mock'
 }
 
 export interface OutgoingPreview {

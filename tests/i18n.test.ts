@@ -98,7 +98,7 @@ describe('interface translations', () => {
     expect(keys.size).toBeGreaterThan(400)
   })
 
-  it('has en, uk and zh for every key used in the code', () => {
+  it('has en, uk, zh and pl for every key used in the code', () => {
     const missing = [...keys].filter(([k]) => !DICT[k]).map(([k, at]) => `${at} ${k}`)
     expect(missing).toEqual([])
   })
@@ -109,17 +109,19 @@ describe('interface translations', () => {
 
   it('translates every entry fully and keeps its placeholders', () => {
     const bad: string[] = []
-    for (const [ru, [en, uk, zh]] of Object.entries(DICT)) {
+    for (const [ru, [en, uk, zh, pl]] of Object.entries(DICT)) {
       for (const [lang, v] of [
         ['en', en],
         ['uk', uk],
-        ['zh', zh]
+        ['zh', zh],
+        ['pl', pl]
       ] as const) {
         if (!v.trim()) bad.push(`${lang} empty: ${ru}`)
         else if (placeholders(v) !== placeholders(ru)) bad.push(`${lang} placeholders: ${ru} → ${v}`)
       }
-      // A Cyrillic letter in en/zh means the Russian text was copied instead of translated.
+      // A Cyrillic letter in en/zh/pl means the Russian text was copied instead of translated.
       if (CYRILLIC.test(en)) bad.push(`en not translated: ${ru}`)
+      if (CYRILLIC.test(pl)) bad.push(`pl not translated: ${ru}`)
       if (CYRILLIC.test(zh)) bad.push(`zh not translated: ${ru}`)
     }
     expect(bad).toEqual([])
@@ -135,7 +137,7 @@ describe('t()', () => {
       setLang(l)
       return t(key, { v: 2, n: 7 })
     })
-    expect(out).toEqual(['Step 2 of 7', 'Шаг 2 из 7', 'Крок 2 з 7', '第 2 步，共 7 步'])
+    expect(out).toEqual(['Step 2 of 7', 'Шаг 2 из 7', 'Крок 2 з 7', 'Krok 2 z 7', '第 2 步，共 7 步'])
   })
 
   it('falls back to the Russian text for an unknown key', () => {
@@ -150,6 +152,7 @@ describe('detectUiLang', () => {
     expect(detectUiLang(['de-DE', 'ru-RU'])).toBe('ru')
     expect(detectUiLang(['zh-Hans-CN'])).toBe('zh')
     expect(detectUiLang(['zh-TW'])).toBe('zh')
+    expect(detectUiLang(['pl-PL'])).toBe('pl')
   })
 
   it('falls back to English', () => {

@@ -51,7 +51,7 @@ describe('the overlay warning about a selected device that is gone', () => {
   it('is there from the start when the device is missing already, in every language', () => {
     notify(gone)
     const texts = UI_LANGS.map((l) => (setLang(l), shown()))
-    expect(new Set(texts).size).toBe(4)
+    expect(new Set(texts).size).toBe(UI_LANGS.length)
     expect(texts).toContain(
       'Собеседника не слышно: выбранное устройство воспроизведения недоступно. Подключите его, и звук вернётся сам; другое устройство из «Настройки → Речь и звук» включится со следующей сессии.'
     )

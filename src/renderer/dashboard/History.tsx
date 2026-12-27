@@ -1,10 +1,13 @@
-import { t } from '@shared/i18n'
+import { t, tk } from '@shared/i18n'
+import type { AnswerKind } from '@shared/types'
 import { useState } from 'react'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
 import { Markdown } from '../lib/md'
 import { RecapView } from './RecapView'
 import { fmtDate } from './ui'
+
+const KIND: Record<AnswerKind, string> = { say: tk('Сказать вслух'), points: tk('Тезисы'), deep: tk('Подробный ответ'), screen: tk('Снимок экрана') }
 
 export function History({ initial }: { initial?: string }) {
   const [q, setQ] = useState('')
@@ -97,7 +100,8 @@ export function History({ initial }: { initial?: string }) {
                     .filter((x) => x.question_id === qq.id && x.status === 'done')
                     .map((x) => (
                       <div key={String(x.id)} className="small">
-                        <span className="chip">{String(x.kind)}</span> <span className="faint">{String(x.model)}</span>
+                        <span className="chip">{KIND[x.kind as AnswerKind] ? t(KIND[x.kind as AnswerKind]) : String(x.kind)}</span>{' '}
+                        <span className="faint">{String(x.model)}</span>
                         <Markdown text={String(x.text)} />
                       </div>
                     ))}

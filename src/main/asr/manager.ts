@@ -360,6 +360,14 @@ export class AsrManager {
     if (this.restarts++ < 3) void this.ensure()
   }
 
+  /** Recognizes one recording outside a session, for the check before a call; null when there is no server to ask. */
+  async transcribe(pcm: Int16Array): Promise<string | null> {
+    const sc = await this.server(this.gen)
+    if (!sc) return null
+    const r = await this.request(sc, pcm, this.cfg.language, requestTimeoutMs(pcm.length / 16))
+    return isHallucination(r.text) ? '' : applyVocabulary(stripTags(r.text), this.cfg.vocabulary)
+  }
+
   /** The running server, started if needed and past its warm-up; null when there is none to ask or it was stopped meanwhile. */
   private async server(gen: number): Promise<WhisperSidecar | null> {
     // A second round covers a server that hung in its warm-up and was replaced while I waited.

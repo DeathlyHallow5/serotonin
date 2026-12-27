@@ -2,13 +2,13 @@ import type { UiLang } from '../types'
 import { DICT } from './dict'
 
 export type { UiLang }
-export const UI_LANGS: UiLang[] = ['en', 'ru', 'uk', 'zh']
+export const UI_LANGS: UiLang[] = ['en', 'ru', 'uk', 'pl', 'zh']
 
 /** Native names for the language picker; they stay untranslated on purpose. */
-export const UI_LANG_NAMES: Record<UiLang, string> = { en: 'English', ru: 'Русский', uk: 'Українська', zh: '简体中文' }
+export const UI_LANG_NAMES: Record<UiLang, string> = { en: 'English', ru: 'Русский', uk: 'Українська', pl: 'Polski', zh: '简体中文' }
 
-const COLUMN: Record<Exclude<UiLang, 'ru'>, number> = { en: 0, uk: 1, zh: 2 }
-const LOCALE: Record<UiLang, string> = { en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', zh: 'zh-CN' }
+const COLUMN: Record<Exclude<UiLang, 'ru'>, number> = { en: 0, uk: 1, zh: 2, pl: 3 }
+const LOCALE: Record<UiLang, string> = { en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', pl: 'pl-PL', zh: 'zh-CN' }
 
 // Each process (main, every window) keeps its own current language.
 let lang: UiLang = 'en'
@@ -59,7 +59,7 @@ export function tk(ru: string): string {
 export function detectUiLang(preferred: readonly string[]): UiLang {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split(/[-_]/)[0]
-    if (base === 'ru' || base === 'uk' || base === 'en' || base === 'zh') return base
+    if (base === 'ru' || base === 'uk' || base === 'en' || base === 'zh' || base === 'pl') return base
   }
   return 'en'
 }

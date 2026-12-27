@@ -30,17 +30,49 @@ Serotonin is a sibling of [Adrenaline](https://github.com/DeathlyHallow5/adrenal
 Blue threads are the other person, grey ones are you. They move with the real loudness and join into one line: the answer.
 
 <div align="center">
-<img src="docs/screenshots/en/overlay.png" alt="The answer window on top of other programs" width="460">
+<img src="docs/screenshots/en/answer.gif" alt="The answer window on top of other programs" width="520">
 <br><sub>The answer window on top of other programs</sub>
 </div>
 
 The conversation and the answers in the pictures are examples.
 
+## Preparation
+
+Everything here works before the call, with the same model and the same documents.
+
+### Practice interview
+
+The app asks questions based on the job and your CV, listens to the answers and follows up when one is incomplete. It can read the questions aloud. There are no hints, the review comes at the end.
+
+<img src="docs/screenshots/en/practice.gif" alt="Practice interview" width="100%">
+
+### Job analysis
+
+What they will most likely ask, which requirements your CV lacks, what to build on and what to ask the employer.
+
+<img src="docs/screenshots/en/brief.png" alt="Job analysis" width="100%">
+
+### Cards
+
+They are made from the questions you answered weakly and come back after 1, 3, 7, 16 and 35 days.
+
+<img src="docs/screenshots/en/cards.png" alt="Cards" width="100%">
+
+### Progress
+
+How the answers change from one conversation to the next and which topics keep coming back.
+
+<img src="docs/screenshots/en/progress.png" alt="Progress" width="100%">
+
 ## What is new here
 
-- Preparation before the start (profile, position, CV, topic) and a guided tour with arrows on the first launch.
+- The whole [Preparation](#preparation) section: practice interview, job analysis, cards and progress.
+- Your own interview types with your own terms.
+- A check before the call with one button: sound, microphone, recognition and the answer model.
+- Updates from inside the app: it compares the checksum of the installer before running it.
+- Profile, position, CV and topic on one screen before the start, and a guided tour with arrows on the first launch.
 - Interview review: the questions, your answers, weak spots and what to work on. You start it with a button in History; a cloud model then receives the full session transcript.
-- Polish: speech recognition, question detection and answers.
+- Polish: interface, speech recognition, question detection and answers.
 - A Web Penetration Testing interview profile, with security terms given to the recogniser as hints.
 - A new design for the main window, the setup, the answer window and the screen area picker, in a dark and a light theme.
 
@@ -57,8 +89,8 @@ Interview review: weak spots, what to work on and every answer in detail.
 ## Features
 
 - Answer model of your choice: local (Ollama, LM Studio) or cloud with your own key (OpenAI, Anthropic, Gemini, any OpenAI-compatible server).
-- Conversation in Russian, Ukrainian, English or Polish. Interface in English, Russian, Ukrainian and Chinese.
-- Interview types: HR, Backend, Frontend, DevOps / SRE, QA, Web Penetration Testing, System Design, coding interview, work meeting.
+- Conversation in Russian, Ukrainian, English or Polish. Interface in English, Russian, Ukrainian, Polish and Chinese.
+- Interview types: HR, Backend, Frontend, DevOps / SRE, QA, Web Penetration Testing, System Design, coding interview, work meeting, and your own.
 - Documents in PDF, DOCX, TXT and MD.
 - A question about a selected area of the screen, through a vision model or local text recognition.
 - Practice mode, session history, spending limits and an offline mode that blocks outside connections.
@@ -66,7 +98,7 @@ Interview review: weak spots, what to work on and every answer in detail.
 ## Installation
 
 1. Download the [installer](https://github.com/DeathlyHallow5/serotonin/releases/latest/download/Serotonin-Setup.exe) (≈170 MB). All versions are on the [Releases](https://github.com/DeathlyHallow5/serotonin/releases) page.
-2. Run the file. The installer is not signed, so Windows may show a blue window: “More info” → “Run anyway”. The checksum of the file is on the release page.
+2. Run the file. The publisher is RedTail, but the installer has no paid certificate, so Windows may show a blue window about an unknown publisher: “More info” → “Run anyway”. The checksum of the file is on the release page.
 3. Choose the folder, the shortcuts and whether to start with Windows.
 
 You need Windows 10 or 11 (64-bit), a processor with AVX and [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). The app downloads the speech recognition model itself once you choose it.
@@ -111,6 +143,8 @@ Measured by the original author on one computer. Your numbers will differ.
 ## Privacy and honesty
 
 - Only text goes to the answer model: the question, the recent transcript and the matching parts of your documents. With a cloud model it is sent after you allow it in the settings.
+- The job analysis, the practice interview, the review and the progress comparison send your documents and answers only when you start them.
+- Once a day the app asks GitHub for the number of the latest version. Nothing about you is sent, and it can be turned off.
 - API keys are encrypted by Windows for your account.
 - The app can ask Windows to hide its windows from screen capture. Not every program respects this, so do not count on being invisible.
 - Tell the participants about recording and AI processing, and use the app only where the rules allow it.
@@ -123,6 +157,8 @@ npm run typecheck
 npm test
 npm run dist
 ```
+
+`npm run bench:asr` measures speech recognition on interview phrases in Russian, Polish and English: see [bench](bench/README.md).
 
 Architecture notes from the original project are in [docs/pipeline](docs/pipeline) (in Russian). Found a problem? Open an [issue](https://github.com/DeathlyHallow5/serotonin/issues).
 

@@ -233,7 +233,7 @@ describe('database from an earlier version', () => {
     first.startSession('old', 'p', 'live', 'Старая')
     first.close()
     const raw = new DatabaseSync(path)
-    raw.exec('DROP TABLE recaps; DELETE FROM schema_version WHERE version > 1')
+    raw.exec('DROP TABLE recaps; DROP TABLE briefs; DROP TABLE card_state; DROP TABLE progress_reports; DELETE FROM schema_version WHERE version > 1')
     raw.close()
     const db = new Db(path)
     dbs.push(db)

@@ -196,6 +196,7 @@
   grid-template-columns: 8px minmax(0, 1fr);
   column-gap: 10px;
   align-items: center;
+  align-content: start;
 }
 .status-name {
   font-weight: 600;
@@ -699,4 +700,216 @@
   .prep-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.train-card > * {
+  max-width: 76ch;
+}
+.train-card > .row.between {
+  max-width: none;
+}
+.train-card p {
+  margin: 0;
+}
+.train-card h2 + p {
+  margin-top: 6px;
+}
+progress.bar {
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+  accent-color: var(--answer);
+}
+progress.bar::-webkit-progress-bar {
+  background: var(--surface-3);
+}
+progress.bar::-webkit-progress-value {
+  background: var(--answer);
+}
+.likely {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+}
+.likely summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.likely p {
+  margin: 8px 0 0 18px;
+}
+
+.mock-set {
+  display: grid;
+  grid-template-columns: auto minmax(160px, 220px) minmax(200px, 1fr);
+  gap: 16px 24px;
+  align-items: end;
+}
+.check-line {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.check-line input {
+  margin-top: 4px;
+  accent-color: var(--answer);
+}
+.check-line .small {
+  display: block;
+}
+.mock {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%;
+}
+.mock > canvas,
+.mock > .voices {
+  flex: none;
+  height: 90px;
+}
+.mock-q {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  min-height: 160px;
+}
+.mock-q h1 {
+  max-width: 28ch;
+  margin: 0;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--remote);
+  transition: opacity 0.2s;
+}
+.mock-q h1.dim {
+  opacity: 0.45;
+}
+.mock-q p {
+  margin: 0;
+}
+.mock-a {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.mock-a p {
+  margin: 0;
+  min-height: 3em;
+  max-height: 30vh;
+  overflow: auto;
+  font-size: 16px;
+}
+
+.flash {
+  display: grid;
+  gap: 14px;
+  padding: 12px 0;
+}
+.flash h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.flash p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 6px;
+}
+.legend span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+:is(.legend, .prog-bar) .good {
+  --c: var(--answer);
+}
+:is(.legend, .prog-bar) .partial {
+  --c: var(--remote);
+}
+:is(.legend, .prog-bar) .weak {
+  --c: var(--faint);
+}
+.prog {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(120px, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.prog:hover {
+  background: var(--surface-2);
+}
+.prog-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+.prog-bar i {
+  flex-basis: 0;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.type-line {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.quick {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+}
+.quick-rows {
+  display: grid;
+  gap: 8px;
+}
+.quick-row {
+  display: grid;
+  grid-template-columns: 8px minmax(120px, 170px) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+}
+
+@media (max-width: 900px) {
+  .mock-set {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* A key on the main button: the dark cap would hide its own letter. */
+.btn.primary kbd {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
 }

@@ -1,7 +1,7 @@
 {
   "name": "serotonin",
   "productName": "Serotonin",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Local-first AI interview & meeting copilot (BYOK)",
   "main": "out/main/index.js",
   "private": true,
@@ -13,6 +13,7 @@
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "bench:asr": "vitest run --config vitest.bench.config.ts",
     "dist": "electron-vite build && electron-builder --win nsis --publish never",
     "icon": "node scripts/make-icon.ts",
     "dist:dir": "electron-vite build && electron-builder --win dir --publish never",
@@ -42,12 +43,16 @@
     "vite": "^8.0.0",
     "vitest": "^5.0.5"
   },
-  "author": "DeathlyHallow5, based on Copilot by Magerko",
+  "author": "RedTail",
+  "contributors": [
+    "Magerko (Copilot, the original app)"
+  ],
   "build": {
     "beforePack": "scripts/before-pack.cjs",
     "afterPack": "scripts/after-pack.cjs",
     "appId": "app.serotonin",
     "productName": "Serotonin",
+    "copyright": "Copyright © 2026 RedTail. Based on Copilot, Copyright © 2026 Magerko (MIT)",
     "electronFuses": {
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
@@ -168,6 +173,7 @@
     "electronLanguages": [
       "ru",
       "uk",
+      "pl",
       "en-US",
       "zh-CN"
     ]

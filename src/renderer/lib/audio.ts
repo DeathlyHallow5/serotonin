@@ -211,6 +211,8 @@ class LoopbackStartError extends Error {
 class CancelledError extends Error {}
 
 export interface CaptureOptions {
+  /** A practice interview: there is no other side to listen to. */
+  micOnly?: boolean
   sessionId: string
   micDeviceId: string | null
   systemDeviceId: string | null
@@ -218,6 +220,10 @@ export interface CaptureOptions {
   captureSystem: boolean
   endOfSpeech?: EndOfSpeech
 }
+
+/** While a question is read aloud, the microphone hears the loudspeaker; silence goes in instead of the computer's own voice. */
+export const micGate = { closed: false }
+const SILENCE = new Float32Array(FRAME)
 
 export class CaptureController {
   private channels: Partial<Record<Source, Channel>> = {}
@@ -245,7 +251,7 @@ export class CaptureController {
     else km.sendAudioStatus({ source: 'user', state: 'off', k: tk('выключен в настройках') })
     if (version !== this.captureVersion) return
     if (opts.captureSystem) await this.open('remote')
-    else km.sendAudioStatus({ source: 'remote', state: 'off', k: tk('выключен в настройках') })
+    else km.sendAudioStatus({ source: 'remote', state: 'off', k: opts.micOnly ? tk('не нужен в пробном собеседовании') : tk('выключен в настройках') })
     if (version === this.captureVersion) navigator.mediaDevices.addEventListener('devicechange', this.onDeviceChange)
   }
 
@@ -303,7 +309,7 @@ export class CaptureController {
       )
       let level = 0
       const onFrame: OnFrame = (frame) => {
-        level = Math.max(level * 0.85, vad.push(frame, Date.now()))
+        level = Math.max(level * 0.85, vad.push(source === 'user' && micGate.closed ? SILENCE : frame, Date.now()))
       }
       const fate: Channel['fate'] = { ended: null }
       const onEnded: OnEnded = (why, failed) => {
@@ -562,4 +568,31 @@ export async function probeLevel(source: Source, deviceId: string | null, ms = 4
   } finally {
     await capture.stop()
   }
+}
+
+/** Listens to one side for a moment without a session, for the check before a call. */
+export async function sample(source: Source, deviceId: string | null, ms: number, onLevel: (rms: number) => void): Promise<{ pcm: Int16Array; peak: number }> {
+  const frames: Float32Array[] = []
+  let peak = 0
+  let failed: string | null = null
+  const onFrame: OnFrame = (frame) => {
+    let sum = 0
+    for (const v of frame) sum += v * v
+    const rms = Math.sqrt(sum / frame.length)
+    peak = Math.max(peak, rms)
+    frames.push(frame)
+    onLevel(rms)
+  }
+  const onEnded: OnEnded = (why) => (failed = why)
+  const capture =
+    source === 'user'
+      ? await openStream('user', deviceId, onFrame, onEnded)
+      : await openRemote(new RemotePolicy(helperDevice(deviceId)), onFrame, onEnded, () => false)
+  try {
+    await new Promise((r) => setTimeout(r, ms))
+  } finally {
+    await capture.stop()
+  }
+  if (failed) throw new Error(t(failed))
+  return { pcm: toInt16(frames), peak }
 }

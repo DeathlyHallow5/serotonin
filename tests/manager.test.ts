@@ -1360,7 +1360,7 @@ describe('SessionManager', () => {
     })
     setLang('ru')
     expect(seen.map((e) => e?.message)).toContain('Отправка в облако не разрешена')
-    expect(new Set(seen.map((e) => `${e?.message} — ${e?.detail}`)).size).toBe(4)
+    expect(new Set(seen.map((e) => `${e?.message} — ${e?.detail}`)).size).toBe(UI_LANGS.length)
     for (const l of UI_LANGS) {
       setLang(l)
       for (const e of seen) expect(e?.message).not.toBe(t('Функция не поддерживается моделью'))

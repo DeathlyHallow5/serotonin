@@ -1,12 +1,13 @@
 import { t, tk } from '@shared/i18n'
 import { useEffect, useState } from 'react'
-import type { KnowledgeDoc, Profile } from '@shared/types'
+import type { KnowledgeDoc, Profile, ProfilePreset } from '@shared/types'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
 import type { Ctx } from './App'
+import { InterviewTypes } from './InterviewTypes'
 import { ErrorText } from './ui'
 
-export const PRESET_LABEL: Record<Profile['preset'], string> = {
+export const PRESET_LABEL: Record<ProfilePreset, string> = {
   hr: tk('HR / поведенческое'),
   backend: 'Backend',
   frontend: 'Frontend',
@@ -25,10 +26,36 @@ export const STYLE_LABEL: Record<Profile['style'], string> = {
   english_b2: tk('На английском B2')
 }
 
+export function PresetSelect({ ctx, value, onChange }: { ctx: Ctx; value: Profile['preset']; onChange: (p: Profile['preset']) => void }) {
+  const own = ctx.settings.interviewTypes
+  return (
+    <select className="input" value={value} onChange={(e) => onChange(e.target.value as Profile['preset'])}>
+      {!!own.length && (
+        <optgroup label={t('Свои типы')}>
+          {own.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {Object.entries(PRESET_LABEL).map(([k, v]) => (
+        <option key={k} value={k}>
+          {t(v)}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 const KIND_LABEL: Record<KnowledgeDoc['kind'], string> = { cv: tk('Резюме'), jd: tk('Вакансия'), notes: tk('Заметки') }
 
-export function ProfileDocs({ profileId }: { profileId: string }) {
-  const [docs, reloadDocs] = useAsync(() => api.knowledge.list(profileId), [profileId])
+export function ProfileDocs({ profileId, onChange }: { profileId: string; onChange?: () => void }) {
+  const [docs, reload] = useAsync(() => api.knowledge.list(profileId), [profileId])
+  const reloadDocs = () => {
+    reload()
+    onChange?.()
+  }
   const [err, setErr] = useState<string | null>(null)
   const [warn, setWarn] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
@@ -188,13 +215,7 @@ export function ProfilePage({ ctx }: { ctx: Ctx }) {
           </label>
           <label className="field">
             <span>{t('Тип интервью')}</span>
-            <select className="input" value={draft.preset} onChange={(e) => setDraft({ ...draft, preset: e.target.value as Profile['preset'] })}>
-              {Object.entries(PRESET_LABEL).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {t(v)}
-                </option>
-              ))}
-            </select>
+            <PresetSelect ctx={ctx} value={draft.preset} onChange={(preset) => setDraft({ ...draft, preset })} />
           </label>
           <label className="field">
             <span>{t('Стиль подачи')}</span>
@@ -249,6 +270,7 @@ export function ProfilePage({ ctx }: { ctx: Ctx }) {
       <section className="card col">
         <ProfileDocs profileId={draft.id} />
       </section>
+      <InterviewTypes ctx={ctx} />
     </div>
   )
 }

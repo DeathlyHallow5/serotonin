@@ -1,5 +1,5 @@
-import { AudioLines, CircleQuestionMark, FileUser, History as HistoryIcon, House, OctagonX, Settings2, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { AudioLines, Download, Dumbbell, CircleQuestionMark, FileUser, History as HistoryIcon, House, OctagonX, Settings2, type LucideIcon } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Settings } from '@shared/types'
 import { api, km, type InitialState } from '../lib/api'
 import { CaptureController } from '../lib/audio'
@@ -11,9 +11,11 @@ import { Live } from './Live'
 import { Onboarding } from './Onboarding'
 import { ProfilePage } from './ProfilePage'
 import { Tour } from './Tour'
+import { MockRun } from './Mock'
+import { Train } from './Train'
 import { SettingsPage } from './settings/SettingsPage'
 
-export type Page = 'home' | 'live' | 'history' | 'profile' | 'settings'
+export type Page = 'home' | 'train' | 'live' | 'history' | 'profile' | 'settings'
 
 export interface Ctx {
   init: InitialState
@@ -57,7 +59,8 @@ export function App() {
             micDeviceId: st.audio.micDeviceId,
             systemDeviceId: st.audio.systemDeviceId,
             captureMic: st.audio.captureMic && st.consent.mic,
-            captureSystem: st.audio.captureSystem && st.consent.system,
+            captureSystem: !m.micOnly && st.audio.captureSystem && st.consent.system,
+            micOnly: m.micOnly,
             endOfSpeech: st.audio.endOfSpeech
           })
           setPage('live')
@@ -68,6 +71,12 @@ export function App() {
       }),
     []
   )
+
+  const main = useRef<HTMLElement>(null)
+  // The pages share one scroll area: a new one starts from its top.
+  useLayoutEffect(() => {
+    if (main.current) main.current.scrollTop = 0
+  }, [page])
 
   if (!init || !settings || !snap) return <div className="boot">Serotonin…</div>
 
@@ -93,6 +102,7 @@ export function App() {
 
   const nav: [Page, string, LucideIcon][] = [
     ['home', t('Главная'), House],
+    ['train', t('Подготовка'), Dumbbell],
     ['live', t('Сессия'), AudioLines],
     ['history', t('История'), HistoryIcon],
     ['profile', t('Профиль и документы'), FileUser],
@@ -116,6 +126,12 @@ export function App() {
           </nav>
           <div className="grow" />
           <div className="side-foot">
+            {(snap.update.state === 'available' || snap.update.state === 'ready') && !snap.sessionId && (
+              <button className="btn sm" onClick={() => go('settings', 'diagnostics')}>
+                <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t('Версия {v}', { v: snap.update.version })}
+              </button>
+            )}
             {snap.sessionId && (
               <button className="btn danger sm" onClick={() => void api.session.panic()} title={settings.shortcuts.panic}>
                 <OctagonX size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -133,9 +149,10 @@ export function App() {
             </div>
           </div>
         </aside>
-        <main className="main scroll">
+        <main className="main scroll" ref={main}>
           {page === 'home' && <Home ctx={ctx} snap={snap} />}
-          {page === 'live' && <Live ctx={ctx} snap={snap} />}
+          {page === 'train' && <Train ctx={ctx} snap={snap} tab={sub} />}
+          {page === 'live' && (snap.mock ? <MockRun ctx={ctx} snap={snap} mock={snap.mock} /> : <Live ctx={ctx} snap={snap} />)}
           {page === 'history' && <History initial={sub} />}
           {page === 'profile' && <ProfilePage ctx={ctx} />}
           {page === 'settings' && <SettingsPage ctx={ctx} snap={snap} asr={asr} tab={sub} />}

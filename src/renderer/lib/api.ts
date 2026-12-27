@@ -5,6 +5,15 @@ import type {
   AsrInstallResult,
   CutWhen,
   AsrStatus,
+  BriefResult,
+  BriefStatus,
+  CardDeck,
+  CardGrade,
+  CheckResult,
+  Lang,
+  ProgressResult,
+  ProgressStatus,
+  SessionMode,
   DeepPartial,
   DiagReport,
   KnowledgeDoc,
@@ -46,7 +55,7 @@ interface Bridge {
 }
 
 export type CaptureMsg =
-  | { action: 'start'; sessionId: string; startedAt: number }
+  | { action: 'start'; sessionId: string; startedAt: number; micOnly?: boolean }
   | { action: 'stop' | 'pause' | 'resume' }
   | { action: 'cut'; id: number; sources: Source[]; when: CutWhen }
 export interface PickerInit {
@@ -104,7 +113,7 @@ export const api = {
     test: (id: string, model: string | null) => call<ProviderTestReport>('km:providers:test', id, model)
   },
   session: {
-    start: (mode: 'practice' | 'live' | 'meeting') => call<string>('km:session:start', mode),
+    start: (mode: SessionMode) => call<string>('km:session:start', mode),
     resume: () => call<string | null>('km:session:resume'),
     stop: () => call<void>('km:session:stop'),
     toggleListen: () => call<void>('km:session:toggleListen'),
@@ -145,10 +154,13 @@ export const api = {
   history: {
     list: (q?: string) => call<SessionSummary[]>('km:history:list', q),
     get: (id: string) =>
-      call<{ session: Record<string, unknown>; segments: Record<string, unknown>[]; questions: Record<string, unknown>[]; answers: Record<string, unknown>[]; recap: Recap | null }>(
-        'km:history:get',
-        id
-      ),
+      call<{
+        session: Record<string, unknown>
+        segments: Record<string, unknown>[]
+        questions: Record<string, unknown>[]
+        answers: Record<string, unknown>[]
+        recap: Recap | null
+      }>('km:history:get', id),
     remove: (id: string) => call<void>('km:history:remove', id),
     removeAll: () => call<void>('km:history:removeAll'),
     export: (id: string, fmt: 'md' | 'json') => call<string | null>('km:history:export', id, fmt)
@@ -156,6 +168,33 @@ export const api = {
   recap: {
     status: (sessionId: string) => call<RecapStatus>('km:recap:status', sessionId),
     generate: (sessionId: string) => call<RecapResult>('km:recap:generate', sessionId)
+  },
+  mock: {
+    start: (o: { questions: number; speak: boolean; lang?: Lang }) => call<void>('km:mock:start', o),
+    answered: (typed?: string) => call<void>('km:mock:answered', typed),
+    retry: () => call<void>('km:mock:retry')
+  },
+  brief: {
+    status: (profileId: string) => call<BriefStatus>('km:brief:status', profileId),
+    generate: (profileId: string) => call<BriefResult>('km:brief:generate', profileId)
+  },
+  cards: {
+    deck: () => call<CardDeck>('km:cards:deck'),
+    grade: (id: string, grade: CardGrade) => call<void>('km:cards:grade', id, grade),
+    hide: (id: string) => call<void>('km:cards:hide', id)
+  },
+  progress: {
+    status: (scope: string) => call<ProgressStatus>('km:progress:status', scope),
+    generate: (scope: string) => call<ProgressResult>('km:progress:generate', scope)
+  },
+  update: {
+    check: () => call<void>('km:update:check'),
+    download: () => call<void>('km:update:download'),
+    install: () => call<void>('km:update:install')
+  },
+  check: {
+    asr: (pcm: ArrayBuffer | null) => call<CheckResult>('km:check:asr', pcm),
+    model: () => call<CheckResult>('km:check:model')
   },
   asr: {
     status: () => call<AsrStatus>('km:asr:status'),

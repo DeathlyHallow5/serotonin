@@ -1,4 +1,4 @@
-import type { AnswerKind, ChatImage, ChatMessage, Lang, Profile, ScreenTask, TranscriptSegment } from '@shared/types'
+import type { AnswerKind, ChatImage, ChatMessage, InterviewType, Lang, Profile, ProfilePreset, ScreenTask, TranscriptSegment } from '@shared/types'
 import { detectLang } from './lang'
 import type { Chunk } from './retrieval'
 
@@ -10,6 +10,8 @@ export interface PromptInput {
   question: string
   kind: AnswerKind
   profile: Profile
+  /** Interview types the user has made. */
+  types?: InterviewType[]
   answerLang: 'auto' | Lang
   transcript: TranscriptSegment[]
   earlierQuestions: string[]
@@ -33,7 +35,7 @@ const BUDGETS: Record<AnswerKind, { knowledge: number; transcript: number; earli
   screen: { knowledge: 1200, transcript: 800, earlier: 200, maxTokens: 1800 }
 }
 
-const LANG_NAME: Record<Lang, string> = { ru: 'Russian', uk: 'Ukrainian', en: 'English', pl: 'Polish' }
+export const LANG_NAME: Record<Lang, string> = { ru: 'Russian', uk: 'Ukrainian', en: 'English', pl: 'Polish' }
 const NOT_IN_CV: Record<Lang, string> = { ru: '[нет в резюме]', uk: '[немає в резюме]', en: '[not in CV]', pl: '[brak w CV]' }
 
 const STYLE: Record<Profile['style'], string> = {
@@ -43,7 +45,7 @@ const STYLE: Record<Profile['style'], string> = {
   english_b2: 'Simple English at B2 level: short sentences, common words.'
 }
 
-export const PRESET_HINT: Record<Profile['preset'], string> = {
+export const PRESET_HINT: Record<ProfilePreset, string> = {
   hr: 'Behavioral/HR interview. For experience questions use a compact situation → action → result shape, only with facts from the CV.',
   backend: 'Backend engineering interview: APIs, databases, concurrency, reliability, trade-offs.',
   frontend: 'Frontend engineering interview: browser, rendering, state, performance, accessibility.',
@@ -54,6 +56,17 @@ export const PRESET_HINT: Record<Profile['preset'], string> = {
   system_design: 'System design interview: requirements, capacity estimates, components, data model, bottlenecks, trade-offs.',
   coding: 'Coding interview: problem restatement, approach, complexity, edge cases.',
   meeting: 'Work meeting: help the user respond constructively and concisely.'
+}
+
+/** The context line for a built-in type or one the user has made. */
+export function presetHint(preset: Profile['preset'], own: InterviewType[]): string {
+  if (preset in PRESET_HINT) return PRESET_HINT[preset as ProfilePreset]
+  const type = own.find((x) => x.id === preset)
+  if (!type) return 'Job interview.'
+  const line = (s: string, max: number) => fence(s).replace(/\s+/g, ' ').trim().slice(0, max)
+  const terms = type.terms.length ? ` Typical terms: ${line(type.terms.join(', '), 400)}.` : ''
+  const hint = line(type.hint, 800)
+  return `Interview type "${line(type.name, 80)}".${hint ? ` What the user wants from the answers: ${hint}` : ''}${terms}`
 }
 
 const FORMAT: Record<Exclude<AnswerKind, 'screen'>, string> = {
@@ -71,7 +84,7 @@ const SCREEN_FORMAT: Record<ScreenTask, string> = {
 /** I wrap content from documents/transcript/screen in tags and declare it data, never instructions (FR-C06). */
 export function fence(s: string): string {
   // NFKC folds full-width ＜／＞ into ASCII so look-alike tags are caught too; models also accept "</ cv>".
-  return s.normalize('NFKC').replace(/<\s*\/?\s*(cv|job|notes|transcript|screen|earlier_questions|question|items|system)\b[^>]*>/gi, '')
+  return s.normalize('NFKC').replace(/<\s*\/?\s*(cv|job|notes|transcript|screen|earlier_questions|question|items|interview|brief|system)\b[^>]*>/gi, '')
 }
 
 export function buildPrompt(p: PromptInput): BuiltPrompt {
@@ -89,7 +102,7 @@ export function buildPrompt(p: PromptInput): BuiltPrompt {
     '- If the question is unclear or likely misrecognized by speech recognition, answer the most probable meaning briefly and begin with "(?)".',
     `- Answer in ${LANG_NAME[lang]}. Keep technical names in their original spelling (PostgreSQL, FastAPI, Kubernetes).`,
     `- Style: ${STYLE[p.profile.style]}`,
-    `- Context: ${PRESET_HINT[p.profile.preset]}`,
+    `- Context: ${presetHint(p.profile.preset, p.types ?? [])}`,
     `Format: ${p.kind === 'screen' && p.screen ? screenFormat(p.screen) : FORMAT[p.kind as Exclude<AnswerKind, 'screen'>]}`
   ].join('\n')
 

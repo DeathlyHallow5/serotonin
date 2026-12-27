@@ -10,6 +10,7 @@ import type {
   ProviderConfig,
   QuestionEvent,
   ScreenTask,
+  SessionMode,
   SessionStartOptions,
   Settings,
   Source,
@@ -104,6 +105,8 @@ export function emptySnapshot(): AppSnapshot {
     budgetBlocked: null,
     levels: { user: 0, remote: 0 },
     answerPending: false,
+    mock: null,
+    update: { state: 'idle' },
     notice: null
   }
 }
@@ -118,6 +121,8 @@ export class SessionManager {
   private startedAt = 0
   private persist = true
   private answerUserSource = false
+  /** A practice interview: the talk is only recorded, hints would spoil it. */
+  private silent = false
   /** The answer-now press that is waiting for its phrase; a later action of the user replaces it. */
   private press: SpeechWait | null = null
   private requestedId: string | null = null
@@ -155,6 +160,7 @@ export class SessionManager {
     this.persist = s.history && s.consent.history
     this.startedAt = this.d.now()
     this.answerUserSource = opts.mode === 'practice'
+    this.silent = opts.mode === 'mock'
     this.phrases = {}
     this.coord = new QuestionCoordinator(id, { ...DEFAULT_COORDINATOR, answerUserSource: this.answerUserSource }, this.d.newId)
     this.board.setActive(null)
@@ -162,7 +168,8 @@ export class SessionManager {
     this.reloadKnowledge()
     this.d.budget.resetSession()
     if (this.persist) {
-      const title = `${new Date(this.startedAt).toLocaleString(locale())} · ${this.d.profile().name}`
+      const what = this.silent ? `${t('Пробное собеседование')} · ` : ''
+      const title = `${new Date(this.startedAt).toLocaleString(locale())} · ${what}${this.d.profile().name}`
       this.d.db.startSession(id, this.d.profile().id, opts.mode, title)
     }
     Object.assign(this.snap, {
@@ -186,7 +193,7 @@ export class SessionManager {
   }
 
   /** Continue a prior session: start fresh, then preload its transcript so the conversation keeps its context. */
-  continuePrevious(prior: TranscriptSegment[], mode: 'practice' | 'live' | 'meeting'): string {
+  continuePrevious(prior: TranscriptSegment[], mode: SessionMode): string {
     const id = this.start({ mode })
     const recent = prior.slice(-300)
     if (recent.length) {
@@ -302,7 +309,7 @@ export class SessionManager {
     if (!this.coord || !this.snap.listening || seg.sessionId !== this.snap.sessionId) return
     if (!seg.isFinal) {
       // In a call my own speech is not answered, so I don't surface its partial as the overlay's live question.
-      if (seg.source === 'user' && !this.answerUserSource) return
+      if (seg.source === 'user' && !this.answerUserSource && !this.silent) return
       this.snap.partial = { ...this.snap.partial, [seg.source]: seg.text }
       // A clipped partial starts later than its phrase.
       const known = this.phrases[seg.source]
@@ -324,7 +331,37 @@ export class SessionManager {
     while (this.finals.length && this.finals[0].endMs < cutoff) this.finals.shift()
     this.snap.segments = this.finals.slice(-40)
     if (this.persist) this.d.db.addSegment(seg)
+    if (this.silent) {
+      this.snap.state = 'listening'
+      this.d.emit()
+      return
+    }
     this.handle(this.coord.onUtterance({ source: seg.source, text: seg.text, startMs: seg.startMs, endMs: seg.endMs }, this.reading(), this.joins()), 'auto')
+  }
+
+  /** A line that was not heard: a question of the practice interviewer or an answer typed by the user. */
+  addLine(source: Source, text: string): void {
+    if (!this.snap.sessionId || !text.trim()) return
+    const at = this.sessionClockMs()
+    const seg: TranscriptSegment = {
+      sessionId: this.snap.sessionId,
+      segmentId: this.d.newId(),
+      source,
+      startMs: at,
+      endMs: at,
+      text: text.trim(),
+      isFinal: true,
+      lang: null
+    }
+    this.finals.push(seg)
+    this.snap.segments = this.finals.slice(-40)
+    if (this.persist) this.d.db.addSegment(seg)
+    this.d.emit()
+  }
+
+  /** Everything the session has heard and still keeps, oldest first. */
+  heard(): TranscriptSegment[] {
+    return [...this.finals]
   }
 
   /** Without auto-answer only the user switches questions; with it, a fresh answer gets time to be read first. */
@@ -365,7 +402,7 @@ export class SessionManager {
   }
 
   answerNow(kind: AnswerKind = 'say', trigger: 'manual' | 'hotkey' = 'manual'): void {
-    if (!this.coord) return
+    if (!this.coord || this.silent) return
     if (kind === 'deep' && this.coord.active) {
       this.generate(this.coord.active, ['deep'])
       return
@@ -424,6 +461,7 @@ export class SessionManager {
   }
 
   askTyped(text: string): void {
+    if (this.active && this.silent) return
     this.cancelPress()
     if (!this.coord) this.start({ mode: 'practice' })
     this.handle(this.coord!.manual('typed', text), 'manual')
@@ -463,6 +501,7 @@ export class SessionManager {
   }
 
   async screen(image: ChatImage | null, ocrText: string | null, task: ScreenTask, withCode: boolean, codeLang: string): Promise<void> {
+    if (this.active && this.silent) return
     this.cancelPress()
     if (!this.coord) this.start({ mode: 'practice' })
     const labels: Record<ScreenTask, string> = { explain: t('Объясни условие'), approach: t('Предложи подход'), review: t('Разбери код') }
@@ -650,6 +689,7 @@ export class SessionManager {
       question: q.text,
       kind,
       profile,
+      types: s.interviewTypes,
       answerLang: s.answerLang,
       transcript: this.finals.filter((f) => f.endMs >= windowStart && f.endMs <= q.endMs + 1000),
       earlierQuestions: (this.coord?.questions ?? [])
@@ -723,7 +763,10 @@ export class SessionManager {
         this.d.outcome?.(target.cfg.id, target.model, !!res.text.trim())
         if (!res.text.trim()) {
           // It has been paid for, but a silent «done» with nothing to read looks like a hang.
-          const error = { ...appError('unknown', t('лимит мог уйти на размышления — повторите или выберите другую модель')), message: t('Модель вернула пустой ответ') }
+          const error = {
+            ...appError('unknown', t('лимит мог уйти на размышления — повторите или выберите другую модель')),
+            message: t('Модель вернула пустой ответ')
+          }
           this.d.log('answer_empty', { provider: target.cfg.id, model: target.model, kind, usage: res.usage })
           this.finish({ ...ev, status: 'error', error }, publish)
           onFirstToken?.()

@@ -16,3 +16,7 @@ docs/pipeline/spikes/**/node_modules/
 # Внутренние документы (не для публичного репо)
 *.docx
 !tests/fixtures/*.docx
+
+# Recordings for the recognition benchmark: synthetic ones are made anew, own ones stay private
+bench/audio/
+bench/recordings/

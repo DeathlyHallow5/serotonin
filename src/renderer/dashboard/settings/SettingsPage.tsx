@@ -9,6 +9,7 @@ import type { Ctx } from '../App'
 import { ErrorText, fmtDate, ReportActions, Section, Toggle, UiLangSelect } from '../ui'
 import { AudioTab } from './AudioTab'
 import { ProvidersTab } from './Providers'
+import { Updates } from './Updates'
 
 const TABS = [
   ['providers', tk('Провайдеры')],
@@ -38,7 +39,12 @@ export function SettingsPage({ ctx, snap, asr, tab }: { ctx: Ctx; snap: AppSnaps
       {cur === 'shortcuts' && <ShortcutsTab ctx={ctx} />}
       {cur === 'privacy' && <PrivacyTab ctx={ctx} />}
       {cur === 'usage' && <UsageTab ctx={ctx} snap={snap} />}
-      {cur === 'diagnostics' && <DiagnosticsTab />}
+      {cur === 'diagnostics' && (
+        <>
+          <Updates ctx={ctx} snap={snap} />
+          <DiagnosticsTab />
+        </>
+      )}
     </div>
   )
 }
@@ -173,7 +179,8 @@ function OverlayTab({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
 
 function shortcutProblem(accel: string, r: Exclude<ShortcutResult, { ok: true }>): string {
   const keys = pretty(accel)
-  if (r.reason === 'duplicate' && r.other) return t('Сочетание {keys} уже назначено на «{action}». Выберите другое.', { keys, action: t(SHORTCUT_LABEL[r.other]) })
+  if (r.reason === 'duplicate' && r.other)
+    return t('Сочетание {keys} уже назначено на «{action}». Выберите другое.', { keys, action: t(SHORTCUT_LABEL[r.other]) })
   if (r.reason === 'busy') return t('Сочетание {keys} занято системой или другой программой, прежняя клавиша осталась. Выберите другое.', { keys })
   return t('Сочетание {keys} нельзя использовать как глобальное, прежняя клавиша осталась. Выберите другое.', { keys })
 }

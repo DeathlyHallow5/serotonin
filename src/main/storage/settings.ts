@@ -37,6 +37,9 @@ export const DEFAULT_SETTINGS: Settings = {
   pricing: {},
   roles: {},
   activeProfileId: 'default',
+  interviewTypes: [],
+  mock: { questions: 6, speak: true },
+  updates: { check: true, checkedAt: 0 },
   consent: { mic: false, system: false, screen: false, cloud: false, history: false, participants: false, acceptedAt: null },
   window: { minimizeToTray: true, protectFromCapture: true, panicQuits: false }
 }
