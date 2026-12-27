@@ -1,5 +1,8 @@
 import type { AnswerKind, ChatImage, ChatMessage, Lang, Profile, ScreenTask, TranscriptSegment } from '@shared/types'
+import { detectLang } from './lang'
 import type { Chunk } from './retrieval'
+
+export { detectLang }
 
 export const PROMPT_VERSION = 'km-2026-10-28.1'
 
@@ -30,8 +33,8 @@ const BUDGETS: Record<AnswerKind, { knowledge: number; transcript: number; earli
   screen: { knowledge: 1200, transcript: 800, earlier: 200, maxTokens: 1800 }
 }
 
-const LANG_NAME: Record<Lang, string> = { ru: 'Russian', uk: 'Ukrainian', en: 'English' }
-const NOT_IN_CV: Record<Lang, string> = { ru: '[нет в резюме]', uk: '[немає в резюме]', en: '[not in CV]' }
+const LANG_NAME: Record<Lang, string> = { ru: 'Russian', uk: 'Ukrainian', en: 'English', pl: 'Polish' }
+const NOT_IN_CV: Record<Lang, string> = { ru: '[нет в резюме]', uk: '[немає в резюме]', en: '[not in CV]', pl: '[brak w CV]' }
 
 const STYLE: Record<Profile['style'], string> = {
   short: 'As short as possible while still complete.',
@@ -46,6 +49,8 @@ const PRESET_HINT: Record<Profile['preset'], string> = {
   frontend: 'Frontend engineering interview: browser, rendering, state, performance, accessibility.',
   devops: 'DevOps/SRE interview: CI/CD, containers, Kubernetes, observability, incident response.',
   qa: 'QA engineering interview: test design techniques, test levels and the pyramid, bug reports and severity vs priority, API testing, UI and API automation (Playwright, Selenium, Postman), SQL checks, CI integration, flaky tests, release quality.',
+  web_pentest:
+    'Web penetration testing interview: OWASP Top 10 and WSTG, injection (SQLi, command, SSTI, XXE), XSS types and CSP, CSRF, SSRF, IDOR and broken access control, authentication, sessions, JWT and OAuth, file upload, deserialization, CORS, API and GraphQL testing, Burp Suite and similar tools. For a vulnerability say what it is, how a tester finds and confirms it, its impact and the root-cause fix (for example parameterized queries, not only input filtering). For methodology go scope and rules of engagement → recon → testing → safe proof of concept → report with CVSS → retest, always on authorized targets. Tell apart what a scanner reports and what is verified by hand.',
   system_design: 'System design interview: requirements, capacity estimates, components, data model, bottlenecks, trade-offs.',
   coding: 'Coding interview: problem restatement, approach, complexity, edge cases.',
   meeting: 'Work meeting: help the user respond constructively and concisely.'
@@ -61,12 +66,6 @@ const SCREEN_FORMAT: Record<ScreenTask, string> = {
   explain: 'Explain the problem shown: restate it in plain words, list inputs/outputs and constraints, and clarify ambiguous points.',
   approach: 'Propose a solution: problem restatement, constraints, solution idea, time and space complexity, edge cases, and a few test cases.',
   review: 'Review the code shown: what it does, bugs, complexity, edge cases, and concrete improvements.'
-}
-
-export function detectLang(text: string): Lang {
-  if (/[іїєґ]/i.test(text) || /(^|\s)(що|чи|розкажіть|поясніть|який|яка|які)(?!\p{L})/iu.test(text)) return 'uk'
-  if (/\p{Script=Cyrillic}/u.test(text)) return 'ru'
-  return 'en'
 }
 
 /** I wrap content from documents/transcript/screen in tags and declare it data, never instructions (FR-C06). */

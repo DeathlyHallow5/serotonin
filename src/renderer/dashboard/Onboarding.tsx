@@ -8,6 +8,7 @@ import { PRESET_LABEL } from './ProfilePage'
 import { AsrInstaller, AsrLangOptions, DeviceSettings } from './settings/AudioTab'
 import { ModelSelect, ProviderForm, TestResult } from './settings/Providers'
 import { Toggle, UiLangSelect } from './ui'
+import { Voices } from './Voices'
 
 const STEPS = [tk('Язык'), tk('Звук'), tk('Распознавание'), tk('Модель'), tk('Профиль'), tk('Проверка'), tk('Согласие')]
 
@@ -24,24 +25,25 @@ export function Onboarding({ ctx, asr }: { ctx: Ctx; asr: AsrStatus | null }) {
 
   return (
     <div className="onb">
-      <div className="onb-card card">
-        <div className="row between">
-          <div className="brand">
-            <span className="brand-mark">
-              C<i />
-            </span>
-            <span>Copilot</span>
+      <div className="drag" />
+      <div className="onb-in">
+        <div className="onb-head">
+          <div className="brand">Copilot</div>
+          <span className="faint">{t('Шаг {v} из {n}', { v: step + 1, n: STEPS.length })}</span>
+        </div>
+        <div className="col">
+          <div className="onb-wire">
+            <Voices threads={16} knot={0.96 - (step / (STEPS.length - 1)) * 0.78} />
           </div>
-          <span className="faint small">{t('Шаг {v} из {n}', { v: step + 1, n: STEPS.length })}</span>
+          <ol className="onb-steps">
+            {STEPS.map((s, i) => (
+              <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>
+                {t(s)}
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="onb-steps">
-          {STEPS.map((s, i) => (
-            <span key={s} className={i === step ? 'on' : i < step ? 'done' : ''}>
-              {t(s)}
-            </span>
-          ))}
-        </div>
-        <div className="onb-body">
+        <div className="onb-body" key={step}>
           {step === 0 && <StepLang ctx={ctx} />}
           {step === 1 && <StepAudio ctx={ctx} />}
           {step === 2 && <StepAsr ctx={ctx} asr={asr} />}
@@ -78,7 +80,7 @@ export function Onboarding({ ctx, asr }: { ctx: Ctx; asr: AsrStatus | null }) {
 function StepLang({ ctx }: { ctx: Ctx }) {
   return (
     <div className="col" style={{ gap: 16 }}>
-      <h1>{t('Добро пожаловать в Copilot')}</h1>
+      <h2>{t('Добро пожаловать в Copilot')}</h2>
       <p className="muted" style={{ margin: 0 }}>
         {t(
           'Помощник слушает разговор, вовремя замечает вопрос и показывает короткий ответ с опорой на ваше резюме. Распознавание речи — на этом компьютере, модель для ответов вы выбираете сами.'
@@ -91,7 +93,7 @@ function StepLang({ ctx }: { ctx: Ctx }) {
             value={ctx.settings.uiLang}
             onChange={(l) => {
               setLang(l)
-              // Chinese is an interface language only; speech recognition keeps its own ru/uk/en choice.
+              // Chinese is an interface language only; speech recognition keeps its own ru/uk/en/pl choice.
               void ctx.patch(l === 'zh' ? { uiLang: l } : { uiLang: l, asr: { language: l } })
             }}
           />
@@ -103,6 +105,7 @@ function StepLang({ ctx }: { ctx: Ctx }) {
             <option value="ru">{t('Русский')}</option>
             <option value="uk">{t('Українська')}</option>
             <option value="en">English</option>
+            <option value="pl">Polski</option>
           </select>
         </label>
         <label className="field">

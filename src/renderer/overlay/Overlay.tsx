@@ -1,3 +1,4 @@
+import { CornerDownLeft, Maximize2, Minimize2, ShieldCheck, SkipForward, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AnswerEvent, AppSnapshot, ConvState, Settings } from '@shared/types'
 import { api, km } from '../lib/api'
@@ -109,21 +110,21 @@ export function Overlay() {
         <span className="ov-state">{snap.answerPending ? t('Дослушиваю вопрос…') : t(STATE_LABEL[snap.state] ?? (q ? tk('Вопрос') : tk('Слушаю…')))}</span>
         {snap.status.protection.state === 'ok' && (
           <span className="ov-shield" title={snap.status.protection.label}>
-            ◈
+            <ShieldCheck size={14} aria-hidden="true" />
           </span>
         )}
         <span className="grow" />
-        <button className="ov-btn" title={t('Ответить сейчас')} onClick={() => void api.session.answerNow()}>
-          ↵
+        <button className="ov-btn" title={t('Ответить сейчас')} aria-label={t('Ответить сейчас')} onClick={() => void api.session.answerNow()}>
+          <CornerDownLeft size={15} aria-hidden="true" />
         </button>
-        <button className="ov-btn" title={t('Следующий вопрос')} onClick={() => void api.session.next()}>
-          ⟳
+        <button className="ov-btn" title={t('Следующий вопрос')} aria-label={t('Следующий вопрос')} onClick={() => void api.session.next()}>
+          <SkipForward size={15} aria-hidden="true" />
         </button>
-        <button className="ov-btn" title={expanded ? t('Свернуть') : t('Развернуть')} onClick={() => void toggleExpand()}>
-          {expanded ? '▭' : '⤢'}
+        <button className="ov-btn" title={expanded ? t('Свернуть') : t('Развернуть')} aria-label={expanded ? t('Свернуть') : t('Развернуть')} onClick={() => void toggleExpand()}>
+          {expanded ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
         </button>
-        <button className="ov-btn" title={t('Скрыть')} onClick={() => void api.overlay.toggle()}>
-          ×
+        <button className="ov-btn" title={t('Скрыть')} aria-label={t('Скрыть')} onClick={() => void api.overlay.toggle()}>
+          <X size={16} aria-hidden="true" />
         </button>
       </header>
 
@@ -158,8 +159,7 @@ export function Overlay() {
           {tab === 'answer' || !expanded ? (
             <>
               {q && (
-                <div className="ov-q" title={q.text}>
-                  {q.source === 'remote' ? '❝ ' : ''}
+                <div className={`ov-q ${q.source === 'user' ? 'typed' : ''}`} title={q.text}>
                   {q.text}
                   {q.revision > 1 && <span className="ov-rev"> {t('· уточнено')}</span>}
                 </div>

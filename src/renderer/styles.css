@@ -1,40 +1,53 @@
 :root {
-  --bg: #0f1115;
-  --surface: #161920;
-  --surface-2: #1d212a;
-  --surface-3: #252a35;
-  --border: #2a303c;
-  --text: #e9ebef;
-  --muted: #9aa3b2;
-  --faint: #6b7383;
-  --accent: #f5a623;
-  --accent-ink: #1a1204;
-  --ok: #3fb68b;
-  --warn: #e0a030;
-  --err: #e5534b;
-  --info: #6f9cf0;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-  /* Segoe UI has no CJK glyphs; the Chinese UI and Chinese transcripts fall through to the system CJK fonts. */
+  /* Colour says who is speaking: --remote the other person and their question, --me the user, --answer the line
+     of the answer and the main action. The answer itself is in --text: long reading needs the plainest colour. */
+  --remote: #a9bdf5;
+  --me: #adadb6;
+  --answer: #ffb765;
+  --bg: #0a0a0b;
+  --surface: #141416;
+  --surface-2: #1e1e21;
+  --surface-3: #2b2b2f;
+  --border: #2e2e33;
+  --text: #f3f2f0;
+  --muted: #acacb3;
+  --faint: #8b8b93;
+  --accent: var(--remote);
+  --action: var(--answer);
+  --action-ink: #1d1204;
+  --ok: #79cf98;
+  --warn: #eed55a;
+  --err: #ff7074;
+  --info: #a9bdf5;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  --bar: 0px;
+  /* Roboto Flex has no CJK glyphs; the Chinese UI and Chinese transcripts fall through to the system CJK fonts. */
   --cjk: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC';
-  --font: 'Segoe UI Variable Text', 'Segoe UI', var(--cjk), system-ui, -apple-system, sans-serif;
+  --font: 'Roboto Flex Variable', 'Segoe UI', var(--cjk), system-ui, -apple-system, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, var(--cjk), monospace;
   color-scheme: dark;
 }
 
 :root[data-theme='light'] {
-  --bg: #f4f4f1;
+  --remote: #3a55ad;
+  --me: #66666e;
+  --answer: #a85400;
+  --bg: #f1f1f2;
   --surface: #ffffff;
-  --surface-2: #f2f2ee;
-  --surface-3: #e8e8e3;
-  --border: #dcdcd5;
-  --text: #17191d;
-  --muted: #5d6470;
-  --faint: #8a909a;
-  --accent: #c97f00;
-  --accent-ink: #ffffff;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  --surface-2: #e4e4e6;
+  --surface-3: #d5d5d8;
+  --border: #cfcfd3;
+  --text: #17171a;
+  --muted: #4c4c53;
+  --faint: #606068;
+  --action-ink: #ffffff;
+  --ok: #1f7a4a;
+  --warn: #8a6400;
+  --err: #b8262e;
+  --info: #3a55ad;
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.14);
   color-scheme: light;
 }
 
@@ -53,6 +66,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 14px/1.5 var(--font);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   /* Translated strings, long model IDs and paths must wrap instead of pushing the layout wider. */
@@ -68,7 +82,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
@@ -80,15 +94,20 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: 22px;
+  font-size: 34px;
+  line-height: 1.1;
+  font-stretch: 132%;
+  font-weight: 760;
 }
 h2 {
   font-size: 17px;
+  line-height: 1.3;
+  font-stretch: 112%;
 }
 h3 {
   font-size: 14px;
@@ -112,65 +131,78 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 34px;
+  min-height: 36px;
   padding: 0 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background: var(--surface-2);
+  color: var(--text);
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background 0.12s,
-    border-color 0.12s;
+    background 0.14s,
+    transform 0.14s;
+}
+.btn svg {
+  flex: none;
 }
 .btn:hover:not(:disabled) {
   background: var(--surface-3);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .btn:disabled {
   opacity: 0.5;
   cursor: default;
 }
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 650;
 }
 .btn.primary:hover:not(:disabled) {
-  filter: brightness(1.07);
-  background: var(--accent);
+  background: color-mix(in srgb, var(--action) 86%, var(--text));
 }
 .btn.danger {
   color: var(--err);
 }
 .btn.ghost {
   background: transparent;
-  border-color: transparent;
+  color: var(--muted);
+}
+.btn.ghost.danger {
+  color: var(--err);
 }
 .btn.ghost:hover:not(:disabled) {
   background: var(--surface-2);
+  color: var(--text);
 }
 .btn.big {
-  height: 48px;
-  padding: 0 26px;
-  font-size: 16px;
+  min-height: 56px;
+  padding: 0 28px;
+  font-size: 17px;
+  font-stretch: 112%;
   border-radius: var(--radius);
 }
 .btn.sm {
-  height: 28px;
+  min-height: 30px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .input,
 select.input,
 textarea.input {
   width: 100%;
-  height: 34px;
+  height: 36px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
+}
+.input::placeholder {
+  color: var(--faint);
 }
 textarea.input {
   height: auto;
@@ -190,9 +222,8 @@ label.field > span {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 20px;
 }
 
 .row {
@@ -238,7 +269,7 @@ label.field > span {
   background: var(--err);
 }
 .dot.busy {
-  background: var(--info);
+  background: var(--answer);
   animation: pulse 1s infinite;
 }
 @keyframes pulse {
@@ -251,16 +282,14 @@ label.field > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
   font-size: 12px;
   white-space: nowrap;
 }
 .chip.accent {
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  color: var(--accent);
+  color: var(--remote);
 }
 
 .toggle {
@@ -288,12 +317,12 @@ label.field > span {
     background 0.15s;
 }
 .toggle.on {
-  background: color-mix(in srgb, var(--accent) 35%, var(--surface-3));
-  border-color: var(--accent);
+  background: var(--action);
+  border-color: var(--action);
 }
 .toggle.on::after {
   transform: translateX(16px);
-  background: var(--accent);
+  background: var(--action-ink);
 }
 
 .meter {
@@ -312,20 +341,16 @@ label.field > span {
 .banner {
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
   background: var(--surface-2);
 }
 .banner.warn {
-  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
-  background: color-mix(in srgb, var(--warn) 10%, var(--surface));
+  background: color-mix(in srgb, var(--answer) 16%, var(--surface));
 }
 .banner.error {
-  border-color: color-mix(in srgb, var(--err) 45%, transparent);
-  background: color-mix(in srgb, var(--err) 10%, var(--surface));
+  background: color-mix(in srgb, var(--err) 16%, var(--surface));
 }
 .banner.ok {
-  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+  background: color-mix(in srgb, var(--ok) 16%, var(--surface));
 }
 
 .tabs {
@@ -345,7 +370,7 @@ label.field > span {
 }
 .tabs button.on {
   color: var(--text);
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--action);
 }
 
 .scroll {
@@ -395,4 +420,33 @@ kbd {
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: padding-box;
+}
+
+input[type='range'],
+input[type='checkbox'] {
+  accent-color: var(--action);
+}
+
+.voices {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

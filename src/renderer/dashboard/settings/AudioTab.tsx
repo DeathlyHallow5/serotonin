@@ -48,6 +48,7 @@ export function AsrLangOptions() {
       <option value="ru">{t('Русский')}</option>
       <option value="uk">{t('Українська')}</option>
       <option value="en">English</option>
+      <option value="pl">Polski</option>
       <option value="auto">{t('Смешанный — автоопределение (медленнее)')}</option>
     </>
   )

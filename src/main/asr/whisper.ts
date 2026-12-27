@@ -15,11 +15,12 @@ export interface WhisperResult {
   ms: number
 }
 
-// Whisper's well-known hallucinations on silence/noise, seen in RU/UA/EN subtitles it was trained on.
+// Whisper's well-known hallucinations on silence/noise, seen in RU/UA/EN/PL subtitles it was trained on.
 const HALLUCINATIONS = [
   /^(продолжение следует|субтитры (сделал|создавал|делал)|редактор субтитров|спасибо за просмотр|подписывайтесь)/i,
   /^(thank you( so much)? for watching|thanks for watching|please subscribe|subtitles by)/i,
   /^(дякую за перегляд|субтитри)/i,
+  /^(napisy (stworzone|wykonane|zrobione) przez|napisy:|dziękuj(ę|emy) za (oglądanie|obejrzenie)|zapraszam(y)? do subskry|subskrybuj)/i,
   /^[.\s…♪]*$/
 ]
 

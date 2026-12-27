@@ -1,3 +1,4 @@
+import { AudioLines, FileUser, History as HistoryIcon, House, OctagonX, Settings2, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Settings } from '@shared/types'
 import { api, km, type InitialState } from '../lib/api'
@@ -80,26 +81,23 @@ export function App() {
 
   if (!settings.onboarded) return <Onboarding ctx={ctx} asr={asr} />
 
-  const nav: [Page, string][] = [
-    ['home', t('Главная')],
-    ['live', t('Сессия')],
-    ['history', t('История')],
-    ['profile', t('Профиль и документы')],
-    ['settings', t('Настройки')]
+  const nav: [Page, string, LucideIcon][] = [
+    ['home', t('Главная'), House],
+    ['live', t('Сессия'), AudioLines],
+    ['history', t('История'), HistoryIcon],
+    ['profile', t('Профиль и документы'), FileUser],
+    ['settings', t('Настройки'), Settings2]
   ]
 
   return (
     <div className="shell">
+      <div className="drag" />
       <aside className="side">
-        <div className="brand">
-          <span className="brand-mark">
-            C<i />
-          </span>
-          <span>Copilot</span>
-        </div>
+        <div className="brand">Copilot</div>
         <nav>
-          {nav.map(([p, label]) => (
-            <button key={p} className={page === p ? 'on' : ''} onClick={() => go(p)}>
+          {nav.map(([p, label, Icon]) => (
+            <button key={p} className={page === p ? 'on' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}>
+              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
               {t(label)}
               {p === 'live' && snap.sessionId && <span className={`dot ${snap.listening ? 'ok' : 'warn'}`} />}
             </button>
@@ -109,6 +107,7 @@ export function App() {
         <div className="side-foot">
           {snap.sessionId && (
             <button className="btn danger sm" onClick={() => void api.session.panic()} title={settings.shortcuts.panic}>
+              <OctagonX size={16} strokeWidth={1.75} aria-hidden="true" />
               {t('Аварийная остановка')}
             </button>
           )}

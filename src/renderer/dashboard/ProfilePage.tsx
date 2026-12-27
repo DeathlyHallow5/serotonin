@@ -12,6 +12,7 @@ export const PRESET_LABEL: Record<Profile['preset'], string> = {
   frontend: 'Frontend',
   devops: 'DevOps / SRE',
   qa: tk('QA / тестирование'),
+  web_pentest: 'Web Penetration Testing',
   system_design: 'System Design',
   coding: tk('Coding-интервью'),
   meeting: tk('Рабочая встреча')
@@ -123,6 +124,7 @@ export function ProfilePage({ ctx }: { ctx: Ctx }) {
               <option value="ru">{t('Русский')}</option>
               <option value="uk">{t('Українська')}</option>
               <option value="en">English</option>
+              <option value="pl">Polski</option>
             </select>
           </label>
         </div>

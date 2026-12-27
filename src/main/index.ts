@@ -40,6 +40,7 @@ import { fallbackNotifier } from './audioNotice'
 import { NativeLoopback } from './audio/loopback'
 import { SYSTEM_FALLBACK } from '@shared/loopback'
 import { AsrManager } from './asr/manager'
+import { vocabularyFor } from './asr/vocabulary'
 import { checkEnvironment, checkServer, systemPreflightDeps, type EnvFacts } from './asr/preflight'
 import { SileroGate } from './asr/silero'
 import { BudgetManager } from './budget/budget'
@@ -66,7 +67,7 @@ import { SecretStore } from './storage/secrets'
 import { normalizeAccelerator } from '@shared/shortcuts'
 import { SettingsStore } from './storage/settings'
 import { appIcon, trayTemplateIcon } from './util/png'
-import { createDashboard, createOverlay, createPicker, displayProtectionSupported, sanitizeBounds } from './windows/windows'
+import { createDashboard, createOverlay, createPicker, displayProtectionSupported, sanitizeBounds, titleBarColors } from './windows/windows'
 
 bypassProxyForLoopback(process.env)
 // Chromium opens the debugging port only after this script has run, so leaving here means it never opens.
@@ -172,7 +173,7 @@ function broadcast(channel: string, payload: unknown): void {
 function asrConfig() {
   const a = s().asr
   const language: 'auto' | Lang = a.language
-  return { backend: a.backend as AsrBackend, model: a.model, language, vocabulary: a.vocabulary, threads: a.threads }
+  return { backend: a.backend as AsrBackend, model: a.model, language, vocabulary: vocabularyFor(profile().preset, a.vocabulary), threads: a.threads }
 }
 
 function updateLlmStatus(): void {
@@ -222,6 +223,8 @@ function applySettings(prev: Settings | null): void {
     overlay.setAlwaysOnTop(o.pinned, 'screen-saver')
     if (prev.overlay.protect !== o.protect) applyProtection()
   }
+  if (prev && prev.overlay.theme !== st.overlay.theme && process.platform === 'win32' && dashboard && !dashboard.isDestroyed())
+    dashboard.setTitleBarOverlay(titleBarColors(st.overlay.theme))
   if (!prev || prev.window.protectFromCapture !== st.window.protectFromCapture) applyWindowProtection()
   updateLlmStatus()
   broadcast('km:settings', st)
@@ -294,7 +297,7 @@ function showDashboard(): void {
 }
 
 function makeDashboard(): BrowserWindow {
-  const w = createDashboard()
+  const w = createDashboard(s().overlay.theme)
   w.on('closed', () => systemAudio.stopAll())
   w.webContents.on('render-process-gone', () => systemAudio.stopAll())
   w.webContents.on('did-start-loading', () => systemAudio.stopAll())
@@ -770,12 +773,15 @@ function registerIpc(): void {
   handle('km:profiles:upsert', (p: Profile) => {
     const saved = { ...p, id: p.id || randomUUID().slice(0, 8) }
     db.upsertProfile(saved)
+    // The interview type brings its own terms.
+    asr.setConfig(asrConfig())
     return saved
   })
   handle('km:profiles:remove', (id: string) => {
     if (db.listProfiles().length <= 1) throw new Error(t('Нельзя удалить последний профиль'))
     db.deleteProfile(id)
     if (s().activeProfileId === id) settings.patch({ activeProfileId: db.listProfiles()[0].id })
+    asr.setConfig(asrConfig())
     sessionMgr.reloadKnowledge()
   })
   handle('km:knowledge:list', (profileId: string) => db.listDocs(profileId))

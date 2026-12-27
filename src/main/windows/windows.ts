@@ -20,7 +20,12 @@ const webPreferences = {
   spellcheck: false
 }
 
-export function createDashboard(): BrowserWindow {
+/** Windows draws its buttons over the app's own title strip, so they take the colours of the theme (--bg and --text in styles.css). */
+export function titleBarColors(theme: OverlaySettings['theme']): { color: string; symbolColor: string; height: number } {
+  return theme === 'light' ? { color: '#f1f1f2', symbolColor: '#17171a', height: 40 } : { color: '#0a0a0b', symbolColor: '#f3f2f0', height: 40 }
+}
+
+export function createDashboard(theme: OverlaySettings['theme'] = 'dark'): BrowserWindow {
   const win = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -28,7 +33,8 @@ export function createDashboard(): BrowserWindow {
     minHeight: 600,
     show: false,
     title: 'Copilot',
-    backgroundColor: '#0f1115',
+    backgroundColor: titleBarColors(theme).color,
+    ...(process.platform === 'win32' && { titleBarStyle: 'hidden' as const, titleBarOverlay: titleBarColors(theme) }),
     autoHideMenuBar: true,
     // Audio capture lives in this renderer, so I keep it running while minimized to tray.
     webPreferences: { ...webPreferences, backgroundThrottling: false }

@@ -58,7 +58,7 @@ export interface AsrEvents {
   notice?(text: string): void
 }
 
-const LANGS = new Set(['ru', 'uk', 'en'])
+const LANGS = new Set(['ru', 'uk', 'en', 'pl'])
 
 // A server that has run this long without crashing has proven itself, so the crash budget starts over.
 const STABLE_MS = 60_000

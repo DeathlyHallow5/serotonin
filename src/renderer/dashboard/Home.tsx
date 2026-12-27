@@ -1,11 +1,49 @@
-import { useState } from 'react'
+import { Fragment, useEffect, useState, type CSSProperties } from 'react'
 import type { AppSnapshot, SessionStartOptions } from '@shared/types'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
-import { t } from '@shared/i18n'
+import { locale, t } from '@shared/i18n'
 import { pretty } from '../lib/keys'
 import type { Ctx } from './App'
 import { fmtDate, Status } from './ui'
+import { Voices } from './Voices'
+
+let arrived = false
+
+/** One real copy of the text for screen readers; the letters beside it only move, once per launch. */
+function Headline({ text }: { text: string }) {
+  const [arrive] = useState(() => !arrived)
+  useEffect(() => {
+    arrived = true
+  }, [])
+  let i = 0
+  // A one-letter word goes to the next line together with the word it belongs to.
+  const words = text.replace(/(^| )(\p{L}) /gu, '$1$2\u00a0').split(' ')
+  return (
+    <h1 className={arrive ? 'arrive' : ''} lang={locale()}>
+      <span className="vh">{text}</span>
+      <span aria-hidden="true">
+        {words.map((word, w) => (
+          <Fragment key={w}>
+            {w > 0 && ' '}
+            <span className="w">
+              {[...word].map((c, k) => (
+                <i key={k} style={{ '--i': i++ } as CSSProperties}>
+                  {c}
+                </i>
+              ))}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </h1>
+  )
+}
+
+export function voiceState(snap: AppSnapshot) {
+  const answering = Object.values(snap.answers).some((a) => a.status === 'streaming')
+  return { remote: snap.levels.remote, user: snap.levels.user, answering, still: !!snap.sessionId && !snap.listening }
+}
 
 export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
   const [mode, setMode] = useState<SessionStartOptions['mode']>('practice')
@@ -19,60 +57,53 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
   const keys = s.shortcuts
 
   return (
-    <div className="page col" style={{ gap: 18 }}>
+    <div className="page home">
       {snap.notice && !snap.sessionId && <div className="banner warn">{snap.notice}</div>}
-      <section className="hero card">
-        <div className="col grow" style={{ gap: 12 }}>
-          <h1>{snap.sessionId ? t('Сессия идёт') : t('Готовы к разговору?')}</h1>
-          <div className="row wrap" style={{ gap: 8 }}>
-            {(
-              [
-                ['practice', t('Тренировка')],
-                ['live', t('Интервью / звонок')],
-                ['meeting', t('Встреча (только транскрипт)')]
-              ] as const
-            ).map(([m, label]) => (
-              <button key={m} className={`chip ${mode === m ? 'accent' : ''}`} onClick={() => setMode(m)} disabled={!!snap.sessionId}>
-                {t(label)}
+      <section className="stage">
+        <Headline text={snap.sessionId ? t('Сессия идёт') : t('Готовы к разговору?')} />
+        <div className="wire">
+          <Voices state={voiceState(snap)} />
+          {snap.sessionId ? (
+            <>
+              <button className="btn primary big" onClick={() => ctx.go('live')}>
+                {t('Открыть сессию')}
               </button>
-            ))}
+              <button className="btn big" onClick={() => void api.session.stop()}>
+                {t('Завершить')}
+              </button>
+            </>
+          ) : (
+            <button className="btn primary big" disabled={noAsr && noModel} onClick={() => void api.session.start(mode)}>
+              {t('Начать сессию')}
+            </button>
+          )}
+        </div>
+        <div className="stage-set">
+          <div className="col" style={{ gap: 6 }}>
+            <div className="modes">
+              {(
+                [
+                  ['practice', t('Тренировка')],
+                  ['live', t('Интервью / звонок')],
+                  ['meeting', t('Встреча (только транскрипт)')]
+                ] as const
+              ).map(([m, label]) => (
+                <button key={m} className={mode === m ? 'on' : ''} aria-pressed={mode === m} onClick={() => setMode(m)} disabled={!!snap.sessionId}>
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+            <div className="modes-note muted">
+              {mode === 'practice'
+                ? t('Вопросы можно читать вслух самому или вводить текстом — подсказки на ваш голос тоже.')
+                : mode === 'live'
+                  ? t('Подсказки только на речь собеседника (системный звук). Ваш голос — в транскрипт и контекст.')
+                  : t('Без подсказок: транскрипт встречи и вопросы сохраняются локально.')}
+            </div>
           </div>
-          <div className="small muted">
-            {mode === 'practice'
-              ? t('Вопросы можно читать вслух самому или вводить текстом — подсказки на ваш голос тоже.')
-              : mode === 'live'
-                ? t('Подсказки только на речь собеседника (системный звук). Ваш голос — в транскрипт и контекст.')
-                : t('Без подсказок: транскрипт встречи и вопросы сохраняются локально.')}
-          </div>
-          <div className="row wrap" style={{ gap: 10, marginTop: 4 }}>
-            {snap.sessionId ? (
-              <>
-                <button className="btn big" onClick={() => ctx.go('live')}>
-                  {t('Открыть сессию')}
-                </button>
-                <button className="btn big" onClick={() => void api.session.stop()}>
-                  {t('Завершить')}
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="btn primary big" disabled={noAsr && noModel} onClick={() => void api.session.start(mode)}>
-                  {t('Начать сессию')}
-                </button>
-                {ctx.init.resumable && (
-                  <button
-                    className="btn big"
-                    title={t('{title} · {segments} реплик', { title: ctx.init.resumable.title, segments: ctx.init.resumable.segments })}
-                    onClick={() => void api.session.resume().then(() => ctx.go('live'))}
-                  >
-                    {t('Продолжить прошлую сессию')}
-                  </button>
-                )}
-              </>
-            )}
+          <div className="col">
             <select
               className="input"
-              style={{ width: 220 }}
               value={s.activeProfileId}
               onChange={(e) => void ctx.patch({ activeProfileId: e.target.value })}
               disabled={!!snap.sessionId}
@@ -84,43 +115,53 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
                 </option>
               ))}
             </select>
+            {!snap.sessionId && ctx.init.resumable && (
+              <button
+                className="btn"
+                title={t('{title} · {segments} реплик', { title: ctx.init.resumable.title, segments: ctx.init.resumable.segments })}
+                onClick={() => void api.session.resume().then(() => ctx.go('live'))}
+              >
+                {t('Продолжить прошлую сессию')}
+              </button>
+            )}
           </div>
-          {(noModel || noAsr) && (
-            <div className="banner warn small">
-              {noAsr && (
-                <div>
-                  {t('Распознавание речи не установлено.')}{' '}
-                  <a href="#" onClick={() => ctx.go('settings', 'audio')}>
-                    {t('Установить')}
-                  </a>{' '}
-                  {t('— или задавайте вопросы текстом.')}
-                </div>
-              )}
-              {noModel && (
-                <div>
-                  {t('Не выбрана модель для ответов.')}{' '}
-                  <a href="#" onClick={() => ctx.go('settings', 'providers')}>
-                    {t('Подключить провайдера')}
-                  </a>
-                </div>
-              )}
-            </div>
-          )}
         </div>
-        <div className="hero-status col">
-          <Status name={t('Микрофон')} st={st.mic} />
-          <Status name={t('Звук собеседника')} st={st.system} />
-          <Status name={t('Распознавание')} st={st.asr} />
-          <Status name={t('Модель ответов')} st={st.llm} />
-          <Status name={t('Изображения')} st={st.vision} />
-          <Status name={t('Оверлей')} st={st.overlay} />
-          <Status name={t('Защита экрана')} st={st.protection} />
-          <Status name={t('Сеть')} st={st.network} />
-        </div>
+        {(noModel || noAsr) && (
+          <div className="banner warn" style={{ marginTop: 18 }}>
+            {noAsr && (
+              <div>
+                {t('Распознавание речи не установлено.')}{' '}
+                <a href="#" onClick={() => ctx.go('settings', 'audio')}>
+                  {t('Установить')}
+                </a>{' '}
+                {t('— или задавайте вопросы текстом.')}
+              </div>
+            )}
+            {noModel && (
+              <div>
+                {t('Не выбрана модель для ответов.')}{' '}
+                <a href="#" onClick={() => ctx.go('settings', 'providers')}>
+                  {t('Подключить провайдера')}
+                </a>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
-      <div className="grid2">
-        <section className="card col">
+      <section className="ready">
+        <Status name={t('Микрофон')} st={st.mic} />
+        <Status name={t('Звук собеседника')} st={st.system} />
+        <Status name={t('Распознавание')} st={st.asr} />
+        <Status name={t('Модель ответов')} st={st.llm} />
+        <Status name={t('Изображения')} st={st.vision} />
+        <Status name={t('Оверлей')} st={st.overlay} />
+        <Status name={t('Защита экрана')} st={st.protection} />
+        <Status name={t('Сеть')} st={st.network} />
+      </section>
+
+      <div className="home-grid">
+        <section className="col">
           <h2>{t('Что уходит провайдеру')}</h2>
           {preview?.recipients.length ? (
             <div className="col" style={{ gap: 6 }}>
@@ -142,9 +183,9 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
           </ul>
         </section>
 
-        <section className="card col">
+        <section className="col">
           <h2>{t('Горячие клавиши')}</h2>
-          <div className="keys small">
+          <div className="keys">
             <span>{t('Показать/скрыть подсказки')}</span>
             <kbd>{pretty(keys.toggleOverlay)}</kbd>
             <span>{t('Ответить сейчас')}</span>
@@ -161,7 +202,7 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
         </section>
       </div>
 
-      <section className="card col">
+      <section className="col">
         <div className="row between">
           <h2>{t('Последние сессии')}</h2>
           <button className="btn ghost sm" onClick={() => ctx.go('history')}>
@@ -169,10 +210,10 @@ export function Home({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
           </button>
         </div>
         {sessions?.length ? (
-          <div className="col" style={{ gap: 4 }}>
+          <div>
             {sessions.slice(0, 5).map((x) => (
-              <div key={x.id} className="row small">
-                <span className="faint" style={{ width: 110 }}>
+              <div key={x.id} className="session-line">
+                <span className="faint" style={{ width: 120 }}>
                   {fmtDate(x.startedAt)}
                 </span>
                 <span className="grow">{x.title}</span>

@@ -13,9 +13,9 @@ export interface SystemAudioMessage {
   pcm?: ArrayBuffer
   failed?: LoopbackFailure
 }
-export type Lang = 'ru' | 'uk' | 'en'
-// The interface language; speech recognition and answers stay limited to Lang.
-export type UiLang = Lang | 'zh'
+export type Lang = 'ru' | 'uk' | 'en' | 'pl'
+// The interface language. It is a list of its own: Polish is spoken and answered but has no interface yet, Chinese is the other way round.
+export type UiLang = 'ru' | 'uk' | 'en' | 'zh'
 
 export interface TranscriptSegment {
   sessionId: string
@@ -169,7 +169,7 @@ export interface ModelPrice {
   outputPerMTok: number
 }
 
-export type ProfilePreset = 'hr' | 'backend' | 'frontend' | 'devops' | 'qa' | 'system_design' | 'coding' | 'meeting'
+export type ProfilePreset = 'hr' | 'backend' | 'frontend' | 'devops' | 'qa' | 'web_pentest' | 'system_design' | 'coding' | 'meeting'
 export type AnswerStyle = 'short' | 'natural' | 'academic' | 'english_b2'
 
 export interface Profile {

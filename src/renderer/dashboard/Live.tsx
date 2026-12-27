@@ -1,3 +1,4 @@
+import { CornerDownLeft, Pause, Play, ScanText, SkipForward, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { AnswerEvent, AppSnapshot } from '@shared/types'
 import { api } from '../lib/api'
@@ -6,7 +7,8 @@ import { SYSTEM_FALLBACK } from '@shared/loopback'
 import { Markdown, MarkdownInline } from '../lib/md'
 import type { Ctx } from './App'
 import { pretty } from '../lib/keys'
-import { Meter } from './ui'
+import { voiceState } from './Home'
+import { Voices } from './Voices'
 
 function Prov({ a }: { a?: AnswerEvent }) {
   if (!a?.model) return null
@@ -38,34 +40,39 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
     setTyped('')
   }
 
+  const overlayButton = (
+    <button className="btn ghost" onClick={() => void api.overlay.toggle()}>
+      {t('Оверлей')}
+    </button>
+  )
+
   return (
     <div className="page live">
-      <div className="live-bar card row wrap">
+      <div className="live-bar row wrap">
         {snap.sessionId ? (
           <>
             <button className="btn primary" onClick={() => void api.session.answerNow()} title={pretty(ctx.settings.shortcuts.answerNow)}>
+              <CornerDownLeft size={16} aria-hidden="true" />
               {t('Ответить сейчас')}
             </button>
             <button className="btn" onClick={() => void api.session.answerNow('deep')} disabled={!q}>
               {t('Подробнее')}
             </button>
             <button className="btn" onClick={() => void api.session.next()}>
+              <SkipForward size={16} aria-hidden="true" />
               {t('Следующий вопрос')}
             </button>
             <button className="btn" onClick={() => void api.screen.begin()}>
+              <ScanText size={16} aria-hidden="true" />
               {t('Снимок экрана')}
             </button>
             <span className="grow" />
-            <div className="levels">
-              <span className="small muted">{t('Я')}</span>
-              <Meter value={snap.levels.user} />
-              <span className="small muted">{t('Собеседник')}</span>
-              <Meter value={snap.levels.remote} />
-            </div>
             <button className="btn" onClick={() => void api.session.toggleListen()}>
+              {snap.listening ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
               {snap.listening ? t('Пауза') : t('Продолжить')}
             </button>
             <button className="btn" onClick={() => void api.session.stop()}>
+              <Square size={16} aria-hidden="true" />
               {t('Завершить')}
             </button>
           </>
@@ -80,10 +87,19 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
             </button>
           </>
         )}
-        <button className="btn ghost" onClick={() => void api.overlay.toggle()}>
-          {t('Оверлей')}
-        </button>
+        {!snap.sessionId && overlayButton}
       </div>
+
+      {snap.sessionId && (
+        <div className="live-wire">
+          <div className="who">
+            <span className="remote">{t('Собеседник')}</span>
+            <span className="user">{t('Я')}</span>
+          </div>
+          <Voices threads={12} knot={0.6} state={voiceState(snap)} />
+          {overlayButton}
+        </div>
+      )}
 
       <div className="live-grid">
         <section className="card col transcript">
@@ -192,7 +208,7 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
                     </button>
                   </div>
                 ) : (
-                  <h2 className="q-text">{q.text}</h2>
+                  <h2 className={`q-text ${q.source === 'user' ? 'typed' : ''}`}>{q.text}</h2>
                 )}
               </div>
 
@@ -201,9 +217,11 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
                   {a.screen ? (
                     <Markdown text={a.screen.text} streaming={a.screen.status === 'streaming'} />
                   ) : a.say!.text ? (
-                    <MarkdownInline text={a.say!.text} streaming={a.say!.status === 'streaming'} />
+                    <div>
+                      <MarkdownInline text={a.say!.text} streaming={a.say!.status === 'streaming'} />
+                    </div>
                   ) : (
-                    '…'
+                    <div>…</div>
                   )}
                   <Prov a={a.screen ?? a.say} />
                   {(a.say ?? a.screen)?.error && (
@@ -214,14 +232,14 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
                 </div>
               )}
               {a.points && (
-                <div>
+                <div className="ans-more">
                   <h3 className="muted">{t('Тезисы')}</h3>
                   <Markdown text={a.points.text || '…'} streaming={a.points.status === 'streaming'} />
                   {a.points.error && <div className="banner error small">{a.points.error.message}</div>}
                 </div>
               )}
               {a.deep && (
-                <div>
+                <div className="ans-more">
                   <h3 className="muted">{t('Подробнее')}</h3>
                   <Markdown text={a.deep.text || '…'} streaming={a.deep.status === 'streaming'} />
                   <Prov a={a.deep} />
@@ -240,7 +258,6 @@ export function Live({ ctx, snap }: { ctx: Ctx; snap: AppSnapshot }) {
             </>
           ) : (
             <div className="empty muted">
-              <div style={{ fontSize: 34, marginBottom: 6 }}>❝</div>
               {snap.sessionId ? t('Как только прозвучит вопрос — здесь появится ответ.') : t('Начните сессию или задайте вопрос текстом слева.')}
             </div>
           )}
